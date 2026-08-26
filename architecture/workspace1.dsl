@@ -6,16 +6,16 @@ workspace "valid architecture" "valid architecture scenario 1" {
       description "A software system"
       tags "Software System"
       softwaresystem__1__container = container "Frontend" {
-        tags "Container"
+        tags "WebApp" "UI Layer" "Web Browser"
       }
-      softwaresystem__1__container__1 = container "Application" {
-        tags "Application"
+      softwaresystem__1__container__1 = container "Backend" {
+        tags "Application" "Service Layer"
       }
       softwaresystem__1__container__2 = container "Database" {
-        tags "Database"
+        tags "Database" "persistance layer"
       }
       softwaresystem__1__container__3 = container "API" {
-        tags "Api"
+        tags "API Layer" "Api"
       }
       softwaresystem__1__container -> softwaresystem__1__container__3 "Calls" "HTTPS"
       softwaresystem__1__container__3 -> softwaresystem__1__container__1 "Uses"
