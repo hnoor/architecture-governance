@@ -6,16 +6,16 @@ workspace "invalid architecture" "invalid architecture scenario 1" {
       description "A software system"
       tags "Software System"
       softwaresystem__1__container = container "Frontend" {
-        tags "UI Layer" "Web Browser" "WebApp"
+        tags "ui layer" "web browser" "webapp"
       }
       softwaresystem__1__container__1 = container "Application" {
-        tags "Application" "Service Layer"
+        tags "application" "service layer"
       }
       softwaresystem__1__container__2 = container "Database" {
-        tags "Database" "persistance layer"
+        tags "database" "persistence layer"
       }
       softwaresystem__1__container__3 = container "API" {
-        tags "Api" "API Layer"
+        tags "api layer" "api"
       }
       softwaresystem__1__container -> softwaresystem__1__container__3 "Calls" "HTTPS"
       softwaresystem__1__container__3 -> softwaresystem__1__container__1 "Uses"
