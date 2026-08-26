@@ -1,4 +1,4 @@
-workspace {
+workspace "valid architecture" "valid architecture scenario 1" {
 
   model {
     Software_Developer = person "Person" "A person who uses the system" "Person"
@@ -25,6 +25,16 @@ workspace {
   }
 
   views {
+    systemLandscape "system-landscape-4045-d" {
+      include *
+      autoLayout tb
+      title "System Landscape"
+    }
+    container softwaresystem__1 "container-softwaresystem-1-6026-d" {
+      include *
+      autoLayout tb
+      title "Container View: Software System"
+    }
   }
 
 }
