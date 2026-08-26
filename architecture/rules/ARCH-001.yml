@@ -1,0 +1,19 @@
+id: ARCH-001
+name: UI to Database Dependency Prohibited
+severity: HIGH
+
+type: forbidden_dependency
+
+source:
+  tag: UI Layer
+
+target:
+  tag: Database
+
+relationship:
+  type: dependency
+
+
+message: >
+  UI component '{source.name}' must not directly depend on
+  database '{target.name}'.
