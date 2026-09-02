@@ -5,19 +5,10 @@ from app.governance.engine import GovernanceEngine
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-
 ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
 
 
 def test_workspace1_is_compliant():
-    """
-    workspace1.dsl:
-
-        Frontend → API → Backend → Database
-
-    Expected:
-        ARCH-001 PASS
-    """
 
     parser = StructurizrParser()
 
@@ -27,21 +18,22 @@ def test_workspace1_is_compliant():
 
     engine = GovernanceEngine()
 
-    result = engine.validate(architecture)
+    report = engine.validate(
+        architecture,
+        "workspace1.dsl",
+    )
 
-    assert result.status == "PASS"
-    assert result.violations == []
+    assert report.status == "PASS"
+    assert report.compliant is True
+
+    assert report.rules_evaluated == 1
+    assert report.rules_passed == 1
+    assert report.rules_failed == 0
+
+    assert report.violation_count == 0
 
 
 def test_workspace2_contains_ui_database_violation():
-    """
-    workspace2.dsl contains:
-
-        Frontend → Database
-
-    Expected:
-        ARCH-001 FAIL
-    """
 
     parser = StructurizrParser()
 
@@ -51,15 +43,24 @@ def test_workspace2_contains_ui_database_violation():
 
     engine = GovernanceEngine()
 
-    result = engine.validate(architecture)
+    report = engine.validate(
+        architecture,
+        "workspace2.dsl",
+    )
 
-    assert result.status == "FAIL"
+    assert report.status == "FAIL"
+    assert report.compliant is False
 
-    assert len(result.violations) == 1
+    assert report.rules_evaluated == 1
+    assert report.rules_passed == 0
+    assert report.rules_failed == 1
 
-    violation = result.violations[0]
+    assert report.violation_count == 1
+
+    violation = report.violations[0]
 
     assert violation.rule_id == "ARCH-001"
     assert violation.severity == "HIGH"
+
     assert violation.source_name == "Frontend"
     assert violation.target_name == "Database"

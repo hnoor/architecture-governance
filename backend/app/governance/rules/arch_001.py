@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from app.architecture.models import Architecture
-
+from app.governance.models import GovernanceViolation
 
 @dataclass
 class Violation:
@@ -25,7 +25,7 @@ class Violation:
 
 def check_arch_001(
     architecture: Architecture,
-) -> list[Violation]:
+) -> list[GovernanceViolation]:
     """
     ARCH-001
 
@@ -39,7 +39,7 @@ def check_arch_001(
         database
     """
 
-    violations: list[Violation] = []
+    violations: list[GovernanceViolation] = []
 
     for relationship in architecture.relationships:
 
@@ -63,7 +63,7 @@ def check_arch_001(
             continue
 
         violations.append(
-            Violation(
+            GovernanceViolation(
                 rule_id="ARCH-001",
                 severity="HIGH",
 
