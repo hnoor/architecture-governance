@@ -18,9 +18,9 @@ workspace "invalid architecture" "invalid architecture scenario 1" {
         tags "api layer" "api"
       }
       softwaresystem__1__container -> softwaresystem__1__container__3 "Calls" "HTTPS"
-      softwaresystem__1__container -> softwaresystem__1__container__2 "calls"
-      softwaresystem__1__container__1 -> softwaresystem__1__container__2 "response"
-      softwaresystem__1__container__3 -> softwaresystem__1__container__1 "response"
+      softwaresystem__1__container -> softwaresystem__1__container__2 "Calls"
+      softwaresystem__1__container__1 -> softwaresystem__1__container__2 "Uses"
+      softwaresystem__1__container__3 -> softwaresystem__1__container__1 "Uses"
     }
     Software_Developer -> softwaresystem__1 "Uses"
   }
