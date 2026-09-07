@@ -18,4 +18,8 @@ ARCH-006 - Orphan Component
     A component with no incoming and no outgoing architectural dependencies.
 
 ARCH-007 - External Boundary Violation
-ARCH-010 - Maximum Dependency Depth
+    A component tagged as external may access the internal architecture only through a component tagged api layer.
+
+ARCH-008 - Maximum Dependency Depth
+    The number of directed dependency edges in the longest valid dependency chain
+    

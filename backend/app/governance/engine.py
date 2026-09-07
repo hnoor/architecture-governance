@@ -12,7 +12,8 @@ from app.governance.rules.arch_003 import check_arch_003
 from app.governance.rules.arch_004 import check_arch_004
 from app.governance.rules.arch_005 import check_arch_005
 from app.governance.rules.arch_006 import check_arch_006   
-from app.governance.rules.arch_007 import check_arch_007 
+from app.governance.rules.arch_007 import check_arch_007
+from backend.app.governance.rules.arch_008 import check_arch_008 
 
 class GovernanceEngine:
     """
@@ -31,9 +32,7 @@ class GovernanceEngine:
         # ARCH-001
         # ---------------------------------------------------------
 
-        arch_001_violations = check_arch_001(
-            architecture
-        )
+        arch_001_violations = check_arch_001(architecture)
 
         arch_001_status = (
             "PASS"
@@ -54,9 +53,7 @@ class GovernanceEngine:
         # ARCH-002
         # ---------------------------------------------------------
 
-        arch_002_violations = check_arch_002(
-            architecture
-        )
+        arch_002_violations = check_arch_002(architecture)
 
         arch_002_status = (
             "PASS"
@@ -77,9 +74,7 @@ class GovernanceEngine:
         # ARCH-003
         # ---------------------------------------------------------
 
-        arch_003_violations = check_arch_003(
-            architecture
-        )
+        arch_003_violations = check_arch_003(architecture)
 
         arch_003_status = (
             "PASS"
@@ -100,9 +95,7 @@ class GovernanceEngine:
         # ARCH-004
         # ---------------------------------------------------------
 
-        arch_004_violations = check_arch_004(
-            architecture
-        )
+        arch_004_violations = check_arch_004(architecture)
 
         arch_004_status = (
             "PASS"
@@ -123,9 +116,7 @@ class GovernanceEngine:
         # ARCH-005  
         # ---------------------------------------------------------
 
-        arch_005_violations = check_arch_005(   
-            architecture
-        )   
+        arch_005_violations = check_arch_005(architecture)  
 
         arch_005_status = (
             "PASS"
@@ -146,9 +137,7 @@ class GovernanceEngine:
         # ARCH-006
         # ---------------------------------------------------------
 
-        arch_006_violations = check_arch_006(
-            architecture
-        )
+        arch_006_violations = check_arch_006(architecture)
 
         arch_006_status = (
             "PASS"
@@ -169,9 +158,7 @@ class GovernanceEngine:
         # ARCH-007
         # ---------------------------------------------------------
 
-        arch_007_violations = check_arch_007(
-            architecture
-        )
+        arch_007_violations = check_arch_007(architecture)   
 
         arch_007_status = (
             "PASS"
@@ -185,6 +172,27 @@ class GovernanceEngine:
                 status=arch_007_status,
                 severity="HIGH",
                 violations=arch_007_violations,
+            )
+        )
+
+        # ---------------------------------------------------------
+        # ARCH-008
+        # ---------------------------------------------------------
+
+        arch_008_violations = check_arch_008(architecture)
+
+        arch_008_status = (
+            "PASS"
+            if not arch_008_violations
+            else "FAIL"
+        )
+
+        rule_results.append(
+            RuleResult(
+                rule_id="ARCH-008",
+                status=arch_008_status,
+                severity="MEDIUM",
+                violations=arch_008_violations,
             )
         )
 
