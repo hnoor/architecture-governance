@@ -1,0 +1,19 @@
+id: ARCH-010
+name: Forbidden Direct Service-to-Service Dependency
+severity: HIGH
+
+type: forbidden_dependency
+
+source:
+  tag: Service Layer
+
+target:
+  tag: Service Layer
+
+relationship:
+  type: dependency
+
+message: >
+  Service component '{source.name}' must not directly depend on
+  service component '{target.name}'. Direct service-to-service
+  dependencies are prohibited by the architecture policy.

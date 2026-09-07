@@ -4,7 +4,6 @@ ARCH-001 — direct UI → Database dependency.
 ARCH-002 — Circular Dependency.
     Identify all independent circular dependency groups in the architecture graph.
     
-
 ARCH-003 — Maximum Outgoing Dependencies
     A component must not have more than 4 outgoing dependencies.
     
@@ -24,4 +23,7 @@ ARCH-008 - Maximum Dependency Depth
     The number of directed dependency edges in the longest valid dependency chain
 
 ARCH-009 — Shared Database Dependency
-    A database may be directly depended on by at most one service/application component.    
+    A database may be directly depended on by at most one service/application component.
+
+ARCH-010 — Forbidden Direct Service-to-Service Dependency
+    A component tagged Service Layer must not directly depend on another component tagged Service Layer.    
