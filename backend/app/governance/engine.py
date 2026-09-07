@@ -1,24 +1,18 @@
 from dataclasses import dataclass
 
 from app.architecture.models import Architecture
+from app.governance.models import (
+    GovernanceReport,
+    RuleResult,
+)
+
 from app.governance.rules.arch_001 import (
-    Violation,
     check_arch_001,
 )
 
-
-@dataclass
-class GovernanceResult:
-    """
-    Result of deterministic architecture governance validation.
-    """
-
-    status: str
-    violations: list[Violation]
-
-    @property
-    def compliant(self) -> bool:
-        return self.status == "PASS"
+from app.governance.rules.arch_002 import (
+    check_arch_002,
+)
 
 
 class GovernanceEngine:
@@ -29,22 +23,85 @@ class GovernanceEngine:
     def validate(
         self,
         architecture: Architecture,
-    ) -> GovernanceResult:
+        architecture_file: str = "unknown",
+    ) -> GovernanceReport:
 
-        violations: list[Violation] = []
+        rule_results: list[RuleResult] = []
 
+        # ---------------------------------------------------------
         # ARCH-001
-        violations.extend(
-            check_arch_001(architecture)
+        # ---------------------------------------------------------
+
+        arch_001_violations = check_arch_001(
+            architecture
         )
 
-        status = (
+        arch_001_status = (
             "PASS"
-            if not violations
+            if not arch_001_violations
             else "FAIL"
         )
 
-        return GovernanceResult(
-            status=status,
-            violations=violations,
+        rule_results.append(
+            RuleResult(
+                rule_id="ARCH-001",
+                status=arch_001_status,
+                severity="HIGH",
+                violations=arch_001_violations,
+            )
+        )
+
+        # ---------------------------------------------------------
+        # ARCH-002
+        # ---------------------------------------------------------
+
+        arch_002_violations = check_arch_002(
+            architecture
+        )
+
+        arch_002_status = (
+            "PASS"
+            if not arch_002_violations
+            else "FAIL"
+        )
+
+        rule_results.append(
+            RuleResult(
+                rule_id="ARCH-002",
+                status=arch_002_status,
+                severity="HIGH",
+                violations=arch_002_violations,
+            )
+        )
+        # ---------------------------------------------------------
+        # Calculate report summary
+        # ---------------------------------------------------------
+
+        rules_evaluated = len(rule_results)
+
+        rules_passed = sum(
+            1
+            for rule in rule_results
+            if rule.passed
+        )
+
+        rules_failed = (
+            rules_evaluated - rules_passed
+        )
+
+        overall_status = (
+            "PASS"
+            if rules_failed == 0
+            else "FAIL"
+        )
+
+        return GovernanceReport(
+            architecture_file=architecture_file,
+            status=overall_status,
+
+            rules_evaluated=rules_evaluated,
+            rules_passed=rules_passed,
+            rules_failed=rules_failed,
+
+            rule_results=rule_results,
         )

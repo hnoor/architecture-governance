@@ -1,24 +1,47 @@
 from pathlib import Path
 
+from helpers import assert_only_rule_failed
 from app.architecture.parser import StructurizrParser
 from app.governance.engine import GovernanceEngine
+from app.governance.rules.arch_001 import check_arch_001
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-
 ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
 
 
-def test_workspace1_is_compliant():
-    """
-    workspace1.dsl:
+def test_workspace0_has_no_arch_001_violation():
+    parser = StructurizrParser()
 
-        Frontend → API → Backend → Database
+    architecture = parser.parse_file(
+        ARCHITECTURE_DIR / "workspace0.dsl"
+    )
 
-    Expected:
-        ARCH-001 PASS
-    """
+    violations = check_arch_001(architecture)
 
+    assert violations == []
+
+
+def test_workspace1_has_arch_001_violation():
+    parser = StructurizrParser()
+
+    architecture = parser.parse_file(
+        ARCHITECTURE_DIR / "workspace1.dsl"
+    )
+
+    violations = check_arch_001(architecture)
+
+    assert len(violations) == 1
+
+    violation = violations[0]
+
+    assert violation.rule_id == "ARCH-001"
+    assert violation.severity == "HIGH"
+    assert violation.source_name == "Frontend"
+    assert violation.target_name == "Database"
+
+
+def test_workspace1_fails_only_arch_001():
     parser = StructurizrParser()
 
     architecture = parser.parse_file(
@@ -27,39 +50,9 @@ def test_workspace1_is_compliant():
 
     engine = GovernanceEngine()
 
-    result = engine.validate(architecture)
-
-    assert result.status == "PASS"
-    assert result.violations == []
-
-
-def test_workspace2_contains_ui_database_violation():
-    """
-    workspace2.dsl contains:
-
-        Frontend → Database
-
-    Expected:
-        ARCH-001 FAIL
-    """
-
-    parser = StructurizrParser()
-
-    architecture = parser.parse_file(
-        ARCHITECTURE_DIR / "workspace2.dsl"
+    report = engine.validate(
+        architecture,
+        "workspace1.dsl",
     )
 
-    engine = GovernanceEngine()
-
-    result = engine.validate(architecture)
-
-    assert result.status == "FAIL"
-
-    assert len(result.violations) == 1
-
-    violation = result.violations[0]
-
-    assert violation.rule_id == "ARCH-001"
-    assert violation.severity == "HIGH"
-    assert violation.source_name == "Frontend"
-    assert violation.target_name == "Database"
+    assert_only_rule_failed(report, "ARCH-001")

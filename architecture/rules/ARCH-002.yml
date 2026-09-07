@@ -1,0 +1,12 @@
+id: ARCH-002
+name: Circular Dependency Prohibited
+severity: HIGH
+
+type: circular_dependency
+
+relationship:
+  type: dependency
+
+message: >
+  Circular dependency detected among components:
+  {cycle}.

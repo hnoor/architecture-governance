@@ -1,4 +1,4 @@
-workspace "valid architecture" "valid architecture scenario 1" {
+workspace "invalid architecture" "invalid architecture scenario 1" {
 
   model {
     Software_Developer = person "Person" "A person who uses the system" "Person"
@@ -6,9 +6,9 @@ workspace "valid architecture" "valid architecture scenario 1" {
       description "A software system"
       tags "Software System"
       softwaresystem__1__container = container "Frontend" {
-        tags "webapp" "ui layer" "web browser"
+        tags "ui layer" "web browser" "webapp"
       }
-      softwaresystem__1__container__1 = container "Backend" {
+      softwaresystem__1__container__1 = container "Application" {
         tags "application" "service layer"
       }
       softwaresystem__1__container__2 = container "Database" {
@@ -18,8 +18,9 @@ workspace "valid architecture" "valid architecture scenario 1" {
         tags "api layer" "api"
       }
       softwaresystem__1__container -> softwaresystem__1__container__3 "Calls" "HTTPS"
-      softwaresystem__1__container__3 -> softwaresystem__1__container__1 "Uses"
+      softwaresystem__1__container -> softwaresystem__1__container__2 "Calls"
       softwaresystem__1__container__1 -> softwaresystem__1__container__2 "Uses"
+      softwaresystem__1__container__3 -> softwaresystem__1__container__1 "Uses"
     }
     Software_Developer -> softwaresystem__1 "Uses"
   }
