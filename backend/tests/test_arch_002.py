@@ -40,7 +40,7 @@ def test_workspace2_has_arch_002_violation():
     assert violation.severity == "HIGH"
 
     assert "Backend" in violation.message
-    assert "Database" in violation.message
+    assert "Worker" in violation.message
 
 
 def test_workspace2_fails_only_arch_002():

@@ -1,0 +1,28 @@
+id: ARCH-004
+name: Layering Violation
+severity: HIGH
+
+type: layering_constraint
+
+layers:
+  - name: UI Layer
+    level: 1
+  - name: API Layer
+    level: 2
+  - name: Service Layer
+    level: 3
+  - name: Persistence Layer
+    level: 4
+
+constraint:
+  prohibit_upward_dependencies: true
+  allow_same_layer_dependencies: true
+  allow_downward_dependencies: true
+
+relationship:
+  type: dependency
+
+message: >
+  Component '{source.name}' in layer '{source_layer}' must not depend on
+  component '{target.name}' in higher layer '{target_layer}'.
+  Dependencies must not travel upward through the architectural layers.
