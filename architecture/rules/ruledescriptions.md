@@ -22,4 +22,6 @@ ARCH-007 - External Boundary Violation
 
 ARCH-008 - Maximum Dependency Depth
     The number of directed dependency edges in the longest valid dependency chain
-    
+
+ARCH-009 — Shared Database Dependency
+    A database may be directly depended on by at most one service/application component.    
