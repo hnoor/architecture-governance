@@ -1,18 +1,13 @@
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Optional
+import json
+
+
+GOVERNANCE_SCHEMA_VERSION = "1.0"
 
 
 @dataclass
 class GovernanceViolation:
-    """
-    Represents a single architectural governance violation.
-
-    This object contains only deterministic findings produced
-    by the governance engine. AI-generated information must not
-    be stored here.
-    """
-
     rule_id: str
     severity: str
 
@@ -26,13 +21,31 @@ class GovernanceViolation:
 
     message: str
 
+    def to_dict(self) -> dict:
+        """
+        Serialize the deterministic violation into the public
+        governance-report representation.
+        """
+
+        return {
+            "rule_id": self.rule_id,
+            "severity": self.severity,
+            "source": {
+                "id": self.source_id,
+                "name": self.source_name,
+                "tags": list(self.source_tags),
+            },
+            "target": {
+                "id": self.target_id,
+                "name": self.target_name,
+                "tags": list(self.target_tags),
+            },
+            "message": self.message,
+        }
+
 
 @dataclass
 class RuleResult:
-    """
-    Represents the result of evaluating a single governance rule.
-    """
-
     rule_id: str
     status: str
     severity: str
@@ -44,15 +57,29 @@ class RuleResult:
     def passed(self) -> bool:
         return self.status == "PASS"
 
+    @property
+    def violation_count(self) -> int:
+        return len(self.violations)
+
+    def to_dict(self) -> dict:
+        """
+        Serialize one deterministic rule result.
+        """
+
+        return {
+            "rule_id": self.rule_id,
+            "status": self.status,
+            "severity": self.severity,
+            "violation_count": self.violation_count,
+            "violations": [
+                violation.to_dict()
+                for violation in self.violations
+            ],
+        }
+
 
 @dataclass
 class GovernanceReport:
-    """
-    Complete deterministic governance report for an architecture.
-
-    This is the primary output of the governance engine.
-    """
-
     architecture_file: str
     status: str
 
@@ -70,16 +97,14 @@ class GovernanceReport:
         ).isoformat()
     )
 
+    schema_version: str = GOVERNANCE_SCHEMA_VERSION
+
     @property
     def compliant(self) -> bool:
         return self.status == "PASS"
 
     @property
     def violations(self) -> list[GovernanceViolation]:
-        """
-        Return all violations across all evaluated rules.
-        """
-
         violations = []
 
         for rule_result in self.rule_results:
@@ -92,3 +117,43 @@ class GovernanceReport:
     @property
     def violation_count(self) -> int:
         return len(self.violations)
+
+    def to_dict(self) -> dict:
+        """
+        Produce the authoritative deterministic governance
+        result as a JSON-compatible dictionary.
+        """
+
+        return {
+            "schema_version": self.schema_version,
+            "architecture_file": self.architecture_file,
+            "status": self.status,
+            "compliant": self.compliant,
+            "generated_at": self.generated_at,
+
+            "summary": {
+                "rules_evaluated": self.rules_evaluated,
+                "rules_passed": self.rules_passed,
+                "rules_failed": self.rules_failed,
+                "violation_count": self.violation_count,
+            },
+
+            "rule_results": [
+                rule_result.to_dict()
+                for rule_result in self.rule_results
+            ],
+        }
+
+    def to_json(
+        self,
+        indent: int | None = 2,
+    ) -> str:
+        """
+        Serialize the governance report as JSON.
+        """
+
+        return json.dumps(
+            self.to_dict(),
+            indent=indent,
+            ensure_ascii=False,
+        )
