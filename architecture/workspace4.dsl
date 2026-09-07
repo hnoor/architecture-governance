@@ -1,0 +1,44 @@
+workspace "ARCH-004 violation" "Architecture scenario containing a layering violation" {
+
+  model {
+    Software_Developer = person "Person" "A person who uses the system" "Person"
+    softwaresystem__1 = softwareSystem "Software System" {
+      description "A software system"
+      tags "Software System"
+      frontend = container "Frontend" {
+        tags "webapp" "ui layer" "web browser"
+      }
+      backend = container "Backend" {
+        tags "application" "service layer"
+      }
+      database = container "Database" {
+        tags "database" "persistence layer"
+      }
+      api = container "API" {
+        tags "api layer" "api"
+      }
+      frontend -> api "Calls" "HTTPS"
+      api -> backend "Uses"
+      backend -> database "Uses"
+      reporting = container "Reporting Service" {
+          tags "application" "service layer"
+      }
+      reporting -> api "Calls"
+    }
+    Software_Developer -> softwaresystem__1 "Uses"
+  }
+
+  views {
+    systemLandscape "system-landscape-arch-004" {
+      include *
+      autoLayout tb
+      title "System Landscape"
+    }
+    container softwaresystem__1 "container-arch-004" {
+      include *
+      autoLayout tb
+      title "Container View: ARCH-004 Violation"
+    }
+  }
+
+}
