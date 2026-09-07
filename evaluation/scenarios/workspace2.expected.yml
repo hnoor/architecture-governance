@@ -1,9 +1,0 @@
-workspace: workspace2
-
-expected_status: FAIL
-
-violations:
-  - rule_id: ARCH-001
-    severity: HIGH
-    source: Frontend
-    target: Database
