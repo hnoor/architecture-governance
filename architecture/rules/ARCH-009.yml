@@ -1,0 +1,22 @@
+id: ARCH-009
+name: Shared Database Dependency
+severity: HIGH
+
+type: shared_database_dependency
+
+source:
+  tag: Service Layer
+
+target:
+  tag: Database
+
+threshold:
+  max_service_dependents: 1
+
+relationship:
+  type: dependency
+
+message: >
+  Database '{target.name}' is directly depended on by
+  {actual_count} service components. The maximum permitted
+  number is {max_count}.
