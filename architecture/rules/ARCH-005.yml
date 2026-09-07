@@ -1,0 +1,19 @@
+id: ARCH-005
+name: API to Database Dependency Prohibited
+severity: HIGH
+
+type: forbidden_dependency
+
+source:
+  tag: API Layer
+
+target:
+  tag: Database
+
+relationship:
+  type: dependency
+
+message: >
+  API component '{source.name}' must not directly depend on
+  database '{target.name}'. Database access must occur through
+  an application or service layer.
