@@ -1,4 +1,5 @@
-workspace "invalid architecture" "invalid architecture scenario 1" {
+workspace "valid architecture" "valid architecture scenario 1" {
+#architecture with no violations, to pass all rule validations
 
   model {
     Software_Developer = person "Person" "A person who uses the system" "Person"
@@ -6,9 +7,9 @@ workspace "invalid architecture" "invalid architecture scenario 1" {
       description "A software system"
       tags "Software System"
       softwaresystem__1__container = container "Frontend" {
-        tags "ui layer" "web browser" "webapp"
+        tags "webapp" "ui layer" "web browser"
       }
-      softwaresystem__1__container__1 = container "Application" {
+      softwaresystem__1__container__1 = container "Backend" {
         tags "application" "service layer"
       }
       softwaresystem__1__container__2 = container "Database" {
@@ -20,10 +21,6 @@ workspace "invalid architecture" "invalid architecture scenario 1" {
       softwaresystem__1__container -> softwaresystem__1__container__3 "Calls" "HTTPS"
       softwaresystem__1__container__3 -> softwaresystem__1__container__1 "Uses"
       softwaresystem__1__container__1 -> softwaresystem__1__container__2 "Uses"
-      softwaresystem__1__container -> softwaresystem__1__container__2 "calls"
-      softwaresystem__1__container__2 -> softwaresystem__1__container__1 "response"
-      softwaresystem__1__container__1 -> softwaresystem__1__container__3 "response"
-      softwaresystem__1__container__2 -> softwaresystem__1__container "response"
     }
     Software_Developer -> softwaresystem__1 "Uses"
   }
