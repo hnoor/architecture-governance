@@ -11,7 +11,8 @@ from app.governance.rules.arch_002 import check_arch_002
 from app.governance.rules.arch_003 import check_arch_003
 from app.governance.rules.arch_004 import check_arch_004
 from app.governance.rules.arch_005 import check_arch_005
-from app.governance.rules.arch_006 import check_arch_006    
+from app.governance.rules.arch_006 import check_arch_006   
+from app.governance.rules.arch_007 import check_arch_007 
 
 class GovernanceEngine:
     """
@@ -163,6 +164,31 @@ class GovernanceEngine:
                 violations=arch_006_violations,
             )
         )
+
+        # ---------------------------------------------------------
+        # ARCH-007
+        # ---------------------------------------------------------
+
+        arch_007_violations = check_arch_007(
+            architecture
+        )
+
+        arch_007_status = (
+            "PASS"
+            if not arch_007_violations
+            else "FAIL"
+        )
+
+        rule_results.append(
+            RuleResult(
+                rule_id="ARCH-007",
+                status=arch_007_status,
+                severity="HIGH",
+                violations=arch_007_violations,
+            )
+        )
+
+
 
         # ---------------------------------------------------------
         # Calculate report summary

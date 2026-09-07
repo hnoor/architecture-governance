@@ -1,5 +1,4 @@
 workspace "valid architecture" "valid architecture scenario 1" {
-#architecture with no violations, to pass all rule validations
 
   model {
     Software_Developer = person "Person" "A person who uses the system" "Person"
@@ -21,6 +20,10 @@ workspace "valid architecture" "valid architecture scenario 1" {
       softwaresystem__1__container -> softwaresystem__1__container__3 "Calls" "HTTPS"
       softwaresystem__1__container__3 -> softwaresystem__1__container__1 "Uses"
       softwaresystem__1__container__1 -> softwaresystem__1__container__2 "Uses"
+      external_application = container "Application" {
+        tags "Application" "External"
+      }
+      external_application -> softwaresystem__1__container__3 "Calls" "HTTPS"
     }
     Software_Developer -> softwaresystem__1 "Uses"
   }
