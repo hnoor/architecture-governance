@@ -1,0 +1,15 @@
+id: ARCH-008
+name: Maximum Dependency Depth
+severity: MEDIUM
+
+type: maximum_dependency_depth
+
+threshold:
+  max: 4
+
+relationship:
+  type: dependency
+
+message: >
+  Dependency path beginning at '{source.name}' has depth {actual_depth}.
+  The maximum permitted dependency depth is {max_depth}.
