@@ -1,0 +1,19 @@
+id: ARCH-007
+name: External Boundary Violation
+severity: HIGH
+
+type: external_boundary
+
+source:
+  tag: External
+
+allowed_target:
+  tag: API Layer
+
+relationship:
+  type: dependency
+
+message: >
+  External component '{source.name}' must not directly depend on
+  internal component '{target.name}'. External access must enter
+  the architecture through the API layer.
