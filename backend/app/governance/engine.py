@@ -10,6 +10,7 @@ from app.governance.rules.arch_001 import check_arch_001
 from app.governance.rules.arch_002 import check_arch_002  
 from app.governance.rules.arch_003 import check_arch_003
 from app.governance.rules.arch_004 import check_arch_004
+from app.governance.rules.arch_005 import check_arch_005
 
 class GovernanceEngine:
     """
@@ -113,6 +114,29 @@ class GovernanceEngine:
                 status=arch_004_status,
                 severity="HIGH",
                 violations=arch_004_violations,
+            )
+        )
+
+        # ---------------------------------------------------------
+        # ARCH-005  
+        # ---------------------------------------------------------
+
+        arch_005_violations = check_arch_005(   
+            architecture
+        )   
+
+        arch_005_status = (
+            "PASS"
+            if not arch_005_violations
+            else "FAIL"
+        )
+
+        rule_results.append(
+            RuleResult(
+                rule_id="ARCH-005",
+                status=arch_005_status,
+                severity="HIGH",
+                violations=arch_005_violations,
             )
         )
 
