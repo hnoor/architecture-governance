@@ -1,6 +1,11 @@
 ARCH-001 — direct WebApp → Database dependency.
+
 ARCH-002 — Circular Dependency: identify all independent circular dependency groups in the architecture graph.
-ARCH-003  Maximum Outgoing Dependencies
+    Circular dependencies are commonly represented as cycles in a directed architecture/dependency graph, and prior research has used graph-based techniques and strongly connected components for their detection. Farsi et al. (2022); Gamage and Perera (2021).
+
+ARCH-003 — Maximum Outgoing Dependencies
+    A component must not have more than 4 outgoing dependencies.
+    
 ARCH-004  Layering Violation
 ARCH-005  Naming Convention
 ARCH-006  Database Reverse Dependency

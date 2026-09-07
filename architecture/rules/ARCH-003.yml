@@ -1,0 +1,15 @@
+id: ARCH-003
+name: Maximum Outgoing Dependencies
+severity: MEDIUM
+
+type: maximum_outgoing_dependencies
+
+threshold:
+  max: 4
+
+relationship:
+  type: dependency
+
+message: >
+  Component '{source.name}' has {actual_count} outgoing dependencies.
+  The maximum permitted number is {max_count}.
