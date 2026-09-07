@@ -21,7 +21,7 @@ workspace "ARCH-002 violation" "Architecture scenario containing a circular depe
       softwaresystem__1__container__3 -> softwaresystem__1__container__1 "Uses"
       softwaresystem__1__container__1 -> softwaresystem__1__container__2 "Uses"
       softwaresystem__1__container__4 = container "Worker Service" {
-        tags "Worker" "service layer" "application"
+        tags "Worker" "application"
       }
       softwaresystem__1__container__1 -> softwaresystem__1__container__4 "Uses"
       softwaresystem__1__container__4 -> softwaresystem__1__container__1 "Uses"

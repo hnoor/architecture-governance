@@ -9,36 +9,36 @@ workspace "ARCH-008 violation" "Architecture scenario exceeding maximum dependen
       tags "Software System"
 
       frontend = container "Frontend" {
-        tags "webapp" "ui layer" "web browser"
+          tags "webapp" "ui layer"
       }
 
       api = container "API" {
-        tags "api" "api layer"
+          tags "api" "api layer"
       }
 
       backend = container "Backend" {
-        tags "application" "service layer"
+          tags "application" "service layer"
       }
 
-      processing_service = container "Processing Service" {
-        tags "application" "service layer"
+      queue = container "Message Queue" {
+          tags "infrastructure"
       }
 
-      storage_service = container "Storage Service" {
-        tags "application" "service layer"
+      processor = container "Processing Engine" {
+          tags "processing"
       }
 
       database = container "Database" {
-        tags "database" "persistence layer"
+          tags "database" "persistence layer"
       }
 
       # Intentional ARCH-008 violation:
       # Dependency depth is five.
       frontend -> api "Calls" "HTTPS"
       api -> backend "Uses"
-      backend -> processing_service "Uses"
-      processing_service -> storage_service "Uses"
-      storage_service -> database "Uses"
+      backend -> queue "Uses"
+      queue -> processor "Uses"
+      processor -> database "writes"
     }
 
     Software_Developer -> softwaresystem__1 "Uses"

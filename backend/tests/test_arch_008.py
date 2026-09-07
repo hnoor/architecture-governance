@@ -47,8 +47,8 @@ def test_workspace8_has_arch_008_violation():
     assert "Frontend" in violation.message
     assert "API" in violation.message
     assert "Backend" in violation.message
-    assert "Processing Service" in violation.message
-    assert "Storage Service" in violation.message
+    assert "Message Queue" in violation.message
+    assert "Processing Engine" in violation.message
     assert "Database" in violation.message
 
 

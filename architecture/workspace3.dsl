@@ -12,7 +12,7 @@ workspace "ARCH-003 violation" "Architecture scenario exceeding the maximum outg
         tags "api layer" "api"
       }
       backend = container "Backend" {
-        tags "application" "service layer"
+        tags "application"
       }
       database = container "Database" {
         tags "database" "persistence layer"
