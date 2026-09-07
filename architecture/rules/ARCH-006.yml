@@ -1,0 +1,16 @@
+id: ARCH-006
+name: Orphan Component
+severity: MEDIUM
+
+type: orphan_component
+
+relationship:
+  type: dependency
+
+condition:
+  incoming_dependencies: 0
+  outgoing_dependencies: 0
+
+message: >
+  Component '{source.name}' is orphaned because it has no incoming
+  or outgoing dependencies.
