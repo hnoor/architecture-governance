@@ -1,0 +1,86 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: MSc Final Project
+meta:
+  id: wrk_scratchpad
+  created: 1789376629619
+  modified: 1789376667024
+  description: ""
+collection:
+  - url: http://127.0.0.1:8000/docs/
+    name: docs
+    meta:
+      id: req_eb161a8b4dfa479088c7b9e05cf7be0f
+      created: 1789376671710
+      modified: 1789376691586
+      isPrivate: false
+      description: ""
+      sortKey: -1789376671710
+    method: GET
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: http://127.0.0.1:8000/health
+    name: health
+    meta:
+      id: req_802dd2fde5c54089a81d17b6fd72882d
+      created: 1789376702689
+      modified: 1789376724626
+      isPrivate: false
+      description: ""
+      sortKey: -1789376702689
+    method: GET
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: http://127.0.0.1:8000/api/governance/validate
+    name: /governance/validate
+    meta:
+      id: req_df52b2c4838a4f9382a4f1f473faa632
+      created: 1789376727973
+      modified: 1789377531163
+      isPrivate: false
+      description: ""
+      sortKey: -1789376727973
+    method: POST
+    body:
+      mimeType: application/json
+      text: >-
+        {
+          "architecture_file": "workspace5.dsl",
+          "dsl": "workspace \"ARCH-005 violation\" \"Architecture scenario containing a direct API to Database dependency\" {\n\n  model {\n\n    Software_Developer = person \"Person\" \"A person who uses the system\" \"Person\"\n\n    softwaresystem__1 = softwareSystem \"Software System\" {\n      description \"A software system\"\n      tags \"Software System\"\n\n      frontend = container \"Frontend\" {\n        tags \"webapp\" \"ui layer\" \"web browser\"\n      }\n\n      api = container \"API\" {\n        tags \"api\" \"api layer\"\n      }\n\n      backend = container \"Backend\" {\n        tags \"application\" \"service layer\"\n      }\n\n      database = container \"Database\" {\n        tags \"database\" \"persistence layer\"\n      }\n\n      # Valid baseline dependencies\n      frontend -> api \"Calls\" \"HTTPS\"\n      api -> backend \"Uses\"\n      backend -> database \"Uses\"\n\n      # Intentional ARCH-005 violation:\n      # API accesses the database directly.\n      api -> database \"Uses\"\n    }\n\n    Software_Developer -> softwaresystem__1 \"Uses\"\n  }\n\n  views {\n\n    systemLandscape \"system-landscape-arch-005\" {\n      include *\n      autoLayout tb\n      title \"System Landscape\"\n    }\n\n    container softwaresystem__1 \"container-arch-005\" {\n      include *\n      autoLayout tb\n      title \"Container View: ARCH-005 Violation\"\n    }\n  }\n}"
+        }
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_99d30891da4bdcebc63947a8fc17f076de878684
+    created: 1789376645484
+    modified: 1789376645484
+environments:
+  name: Base Environment
+  meta:
+    id: env_99d30891da4bdcebc63947a8fc17f076de878684
+    created: 1789376645481
+    modified: 1789376645481
+    isPrivate: false
