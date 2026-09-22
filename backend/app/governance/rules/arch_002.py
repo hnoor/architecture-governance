@@ -20,21 +20,23 @@ def check_arch_002(
 
     id = (
         config
-        .get("rule_id", "")
+        .get("id", "ARCH-002")
     )
     name = (
             config
-            .get("name", "")
+            .get("name", "Circular Dependency Prohibited")
     )
       
     severity = (
         config
-        .get("severity", "")
+        .get("severity", "HIGH")
     )
 
     message_template = config.get(
             "message",
-            ""
+            (
+                "Circular dependency detected among components:'{cycle}'."
+            ),
         )
       
     violations: list[GovernanceViolation] = []

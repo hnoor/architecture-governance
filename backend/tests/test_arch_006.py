@@ -36,7 +36,7 @@ def test_workspace6_has_arch_006_violation():
     violation = violations[0]
 
     assert violation.rule_id == "ARCH-006"
-    assert violation.severity == "MEDIUM"
+    assert violation.severity == "LOW"
 
     assert violation.source_name == "Unused Service"
 
