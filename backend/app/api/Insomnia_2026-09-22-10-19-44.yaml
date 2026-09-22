@@ -71,6 +71,36 @@ collection:
         send: true
         store: true
       rebuildPath: true
+  - url: http://127.0.0.1:8000/api/governance/validate-file
+    name: /goverrnacne/validate-file
+    meta:
+      id: req_9ab87109e7d94551b29539af9a558960
+      created: 1790063100896
+      modified: 1790063238474
+      isPrivate: false
+      description: ""
+      sortKey: -1790063100896
+    method: POST
+    body:
+      mimeType: multipart/form-data
+      params:
+        - name: file
+          value: worspace5.dsl
+          description: ""
+          disabled: false
+          fileName: C:\Users\MSI\OneDrive\Documents\GitHub\architecture-governance\architecture\workspace5.dsl
+          type: file
+    headers:
+      - name: Content-Type
+        value: multipart/form-data
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
 cookieJar:
   name: Default Jar
   meta:

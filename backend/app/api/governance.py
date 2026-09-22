@@ -1,6 +1,9 @@
 from fastapi import APIRouter, HTTPException, UploadFile, File
 
-from app.api.schemas import GovernanceValidationRequest
+from app.api.schemas import (
+    GovernanceReportResponse,
+    GovernanceValidationRequest,
+)
 from app.architecture.parser import StructurizrParser
 from app.governance.engine import GovernanceEngine
 
@@ -50,7 +53,10 @@ def validate_dsl_structure(dsl: str) -> None:
         )
 
 
-@router.post("/validate")
+@router.post(
+    "/validate",
+    response_model=GovernanceReportResponse,
+)
 def validate_architecture(
     request: GovernanceValidationRequest,
 ) -> dict:
@@ -89,7 +95,10 @@ def validate_architecture(
             ),
         ) from exc
 
-@router.post("/validate-file")
+@router.post(
+    "/validate-file",
+    response_model=GovernanceReportResponse,
+)
 async def validate_architecture_file(
     file: UploadFile = File(...),
 ) -> dict:
