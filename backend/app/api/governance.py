@@ -12,7 +12,8 @@ from app.api.schemas import (
 )
 from app.architecture.parser import StructurizrParser
 from app.governance.engine import GovernanceEngine
-
+from app.exceptions import (
+    ArchitectureParseError,)
 
 router = APIRouter(
     prefix="/api/governance",
@@ -32,30 +33,22 @@ def validate_dsl_structure(dsl: str) -> None:
     normalized = dsl.strip()
 
     if not normalized:
-        raise ValueError(
+        raise ArchitectureParseError(
             "DSL content is empty."
         )
 
-    lowered = normalized.lower()
-
-    if not lowered.startswith("workspace"):
-        raise ValueError(
-            "Structurizr DSL must begin with a workspace declaration."
-        )
-
-    if "{" not in normalized or "}" not in normalized:
-        raise ValueError(
-            "Structurizr DSL must contain a workspace block."
+    if not normalized.lower().startswith(
+        "workspace"
+    ):
+        raise ArchitectureParseError(
+            "Structurizr DSL must begin with "
+            "a workspace declaration."
         )
 
     if normalized.count("{") != normalized.count("}"):
-        raise ValueError(
-            "Structurizr DSL contains unbalanced braces."
-        )
-
-    if "model" not in lowered:
-        raise ValueError(
-            "Structurizr DSL must contain a model block."
+        raise ArchitectureParseError(
+            "Structurizr DSL contains "
+            "unbalanced braces."
         )
 
 
@@ -67,48 +60,27 @@ def validate_architecture(
     request: GovernanceValidationRequest,
     rule_id: str | None = Query(
         default=None,
-        description=(
-            "Optional governance rule ID. "
-            "Example: ARCH-005. "
-            "If omitted, all enabled rules are evaluated."
-        ),
     ),
 ) -> dict:
 
-    try:
-        validate_dsl_structure(
-            request.dsl
-        )
+    validate_dsl_structure(
+        request.dsl
+    )
 
-        parser = StructurizrParser()
-        engine = GovernanceEngine()
+    parser = StructurizrParser()
+    engine = GovernanceEngine()
 
-        architecture = parser.parse_text(
-            request.dsl
-        )
+    architecture = parser.parse_text(
+        request.dsl
+    )
 
-        report = engine.validate(
-            architecture,
-            request.architecture_file,
-            rule_id=rule_id,
-        )
+    report = engine.validate(
+        architecture,
+        request.architecture_file,
+        rule_id=rule_id,
+    )
 
-        return report.to_dict()
-
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=400,
-            detail=str(exc),
-        ) from exc
-
-    except Exception as exc:
-        raise HTTPException(
-            status_code=400,
-            detail=(
-                "Unable to parse architecture DSL: "
-                f"{exc}"
-            ),
-        ) from exc
+    return report.to_dict()
 
 @router.post(
     "/validate-file",
@@ -129,60 +101,55 @@ async def validate_architecture_file(
 
     The uploaded file is read into memory and passed directly
     to StructurizrParser.parse_text().
+
+    Expected application errors are raised as domain-specific
+    exceptions and converted to HTTP responses by the global
+    FastAPI exception handlers.
     """
 
     if not file.filename:
-        raise HTTPException(
-            status_code=400,
-            detail="Uploaded file must have a filename.",
+        raise ArchitectureParseError(
+            "Uploaded file must have a filename."
         )
 
     if not file.filename.lower().endswith(".dsl"):
-        raise HTTPException(
-            status_code=400,
-            detail="Only .dsl architecture files are supported.",
+        raise ArchitectureParseError(
+            "Only .dsl architecture files are supported."
         )
 
     try:
         raw_content = await file.read()
 
-        dsl = raw_content.decode("utf-8")
-
-    except UnicodeDecodeError as exc:
-        raise HTTPException(
-            status_code=400,
-            detail="Uploaded DSL file must be UTF-8 encoded.",
+    except Exception as exc:
+        raise ArchitectureParseError(
+            "Unable to read uploaded architecture file."
         ) from exc
 
     try:
-        validate_dsl_structure(dsl)
-
-        parser = StructurizrParser()
-        engine = GovernanceEngine()
-
-        architecture = parser.parse_text(
-            dsl
+        dsl = raw_content.decode(
+            "utf-8"
         )
 
-        report = engine.validate(
-            architecture,
-            file.filename,
-            rule_id=rule_id,
-        )
-
-        return report.to_dict()
-
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=400,
-            detail=str(exc),
+    except UnicodeDecodeError as exc:
+        raise ArchitectureParseError(
+            "Uploaded DSL file must be UTF-8 encoded."
         ) from exc
 
-    except Exception as exc:
-        raise HTTPException(
-            status_code=400,
-            detail=(
-                "Unable to parse architecture DSL: "
-                f"{exc}"
-            ),
-        ) from exc
+    validate_dsl_structure(
+        dsl
+    )
+
+    parser = StructurizrParser()
+    engine = GovernanceEngine()
+
+    architecture = parser.parse_text(
+        dsl
+    )
+
+    report = engine.validate(
+        architecture,
+        file.filename,
+        rule_id=rule_id,
+    )
+
+    return report.to_dict()

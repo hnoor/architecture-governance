@@ -4,14 +4,7 @@ import yaml
 from pydantic import ValidationError
 
 from app.governance.rule_definition import RuleDefinition
-
-
-class RuleConfigurationError(Exception):
-    """
-    Raised when a governance-rule YAML definition is invalid.
-    """
-
-    pass
+from app.exceptions import RuleConfigurationError
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]

@@ -6,6 +6,7 @@ import pytest
 from app.api.governance import validate_dsl_structure
 from app.main import app
 from backend.app.api.schemas import GovernanceReportResponse
+from app.exceptions import ArchitectureParseError
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -216,7 +217,10 @@ def test_validate_rejects_workspace_without_model():
     assert response.status_code == 400
 
 def test_dsl_structure_validator_rejects_invalid_input():
-    with pytest.raises(ValueError):
+    with pytest.raises(
+        ArchitectureParseError,
+        match="Structurizr DSL must begin with",
+    ):
         validate_dsl_structure(
             "this is definitely not valid structurizr dsl"
         )
@@ -431,4 +435,41 @@ def test_validate_without_rule_id_runs_all_rules():
     assert (
         data["summary"]["rules_evaluated"]
         == 10
+    )
+def test_unknown_rule_returns_explicit_error_type():
+    response = client.post(
+        "/api/governance/validate?rule_id=ARCH-999",
+        json={
+            "architecture_file": "workspace0.dsl",
+            "dsl": read_workspace(
+                "workspace0.dsl"
+            ),
+        },
+    )
+
+    assert response.status_code == 400
+
+    data = response.json()
+
+    assert (
+        data["error_type"]
+        == "unknown_governance_rule"
+    )
+
+def test_invalid_dsl_returns_parse_error_type():
+    response = client.post(
+        "/api/governance/validate",
+        json={
+            "architecture_file": "invalid.dsl",
+            "dsl": "not valid DSL",
+        },
+    )
+
+    assert response.status_code == 400
+
+    data = response.json()
+
+    assert (
+        data["error_type"]
+        == "architecture_parse_error"
     )

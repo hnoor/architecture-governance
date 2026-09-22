@@ -7,10 +7,7 @@ from .models import (
     Relationship,
 )
 
-
-class ArchitectureParseError(Exception):
-    """Raised when the Architecture-as-Code definition cannot be parsed."""
-    pass
+from app.exceptions import ArchitectureParseError
 
 
 class StructurizrParser:

@@ -1,7 +1,11 @@
 from app.architecture.models import Architecture
 from app.governance.models import GovernanceReport, RuleResult
 from app.governance.rule_registry import RULE_REGISTRY
-
+from app.exceptions import (
+    UnknownGovernanceRuleError,
+    GovernanceValidationError,
+    RuleConfigurationError
+)
 
 class GovernanceEngine:
 
@@ -30,17 +34,30 @@ class GovernanceEngine:
             ]
 
             if not enabled_rules:
-                raise ValueError(
+                raise UnknownGovernanceRuleError(
                     f"Unknown or disabled governance rule: "
                     f"{normalized_rule_id}"
                 )
 
         for rule in enabled_rules:
 
-            violations = rule.check(
-                architecture,
-                rule.config,
-            )
+            try:
+                violations = rule.check(
+                    architecture,
+                    rule.config,
+                )
+
+            except (
+                RuleConfigurationError,
+                GovernanceValidationError,
+            ):
+                raise
+
+            except Exception as exc:
+                raise GovernanceValidationError(
+                    f"Failed to evaluate rule "
+                    f"{rule.rule_id}: {exc}"
+                ) from exc
 
             status = (
                 "PASS"
