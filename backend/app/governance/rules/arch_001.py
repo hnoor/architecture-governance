@@ -38,21 +38,22 @@ def check_arch_001(
         database
     """
     config = config or {}
-    id = (
-        config
-        .get("rule_id", "ARCH-001")
-    )
-   
-    severity = (
-        config
-        .get("severity", "HIGH")
+
+    rule_id = config.get(
+        "id",
+        "ARCH-001",
     )
 
-    name = (
-        config
-        .get("name", "UI to Database Dependency Prohibited")
+    name = config.get(
+        "name",
+        "UI to Database Dependency Prohibited",
     )
-  
+
+    severity = config.get(
+        "severity",
+        "HIGH",
+    )
+
     source_tag = (
         config
         .get("source", {})
@@ -104,7 +105,7 @@ def check_arch_001(
         
         violations.append(
             GovernanceViolation(
-                rule_id=id,
+                rule_id=rule_id,
                 name=name,
                 severity=severity,
 
