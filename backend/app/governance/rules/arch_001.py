@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Any
 
 from app.architecture.models import Architecture
 from app.governance.models import GovernanceViolation
@@ -8,9 +9,6 @@ class Violation:
     """
     Represents an ARCH-001 governance violation.
     """
-
-    rule_id: str
-    severity: str
 
     source_id: str
     source_name: str
@@ -25,6 +23,7 @@ class Violation:
 
 def check_arch_001(
     architecture: Architecture,
+    config: dict[str, Any] | None = None,
 ) -> list[GovernanceViolation]:
     """
     ARCH-001
@@ -38,7 +37,43 @@ def check_arch_001(
     Target:
         database
     """
+    config = config or {}
+    id = (
+        config
+        .get("rule_id", "ARCH-001")
+    )
+   
+    severity = (
+        config
+        .get("severity", "HIGH")
+    )
 
+    name = (
+        config
+        .get("name", "UI to Database Dependency Prohibited")
+    )
+  
+    source_tag = (
+        config
+        .get("source", {})
+        .get("tag", "UI Layer")
+    )
+
+    target_tag = (
+        config
+        .get("target", {})
+        .get("tag", "Database")
+    )
+
+    message_template = config.get(
+        "message",
+        (
+            "UI component '{source.name}' must not directly depend on "
+            "database '{target.name}'."
+        ),
+    )
+
+    
     violations: list[GovernanceViolation] = []
 
     for relationship in architecture.relationships:
@@ -55,17 +90,23 @@ def check_arch_001(
             continue
 
         # Check source semantic type.
-        if not source.has_tag("WebApp"):
+        if not source.has_tag(source_tag):
             continue
 
         # Check target semantic type.
-        if not target.has_tag("Database"):
+        if not target.has_tag(target_tag):
             continue
 
+        message = message_template.format(
+                source=source,
+                target=target,
+            )
+        
         violations.append(
             GovernanceViolation(
-                rule_id="ARCH-001",
-                severity="HIGH",
+                rule_id=id,
+                name=name,
+                severity=severity,
 
                 source_id=source.id,
                 source_name=source.name,
@@ -75,13 +116,7 @@ def check_arch_001(
                 target_name=target.name,
                 target_tags=target.tags,
 
-                message=(
-                    f"Web application '{source.name}' "
-                    f"has a direct dependency on database "
-                    f"'{target.name}'. Web applications must "
-                    f"access persistence through an appropriate "
-                    f"API or application layer."
-                ),
+                message=message,
             )
         )
 
