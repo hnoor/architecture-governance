@@ -1,5 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+import logging
+import sys
 
 from app.api.governance import router as governance_router
 from app.exceptions import (
@@ -9,6 +11,10 @@ from app.exceptions import (
     UnknownGovernanceRuleError,
 )
 
+from app.logging_config import configure_logging
+logger = logging.getLogger(__name__)
+
+configure_logging()
 
 app = FastAPI(
     title="Architecture Governance API",
@@ -21,6 +27,18 @@ async def architecture_parse_error_handler(
     request: Request,
     exc: ArchitectureParseError,
 ):
+    logger.error(
+        "Architecture parsing failed.",
+        extra={
+            "event": "architecture_parse_failed",
+        },
+        exc_info=(
+            type(exc),
+            exc,
+            exc.__traceback__,
+        ),
+    )
+
     return JSONResponse(
         status_code=400,
         content={
@@ -35,6 +53,18 @@ async def unknown_rule_error_handler(
     request: Request,
     exc: UnknownGovernanceRuleError,
 ):
+    logger.error(
+        "Unknown governance rule requested.",
+        extra={
+            "event": "unknown_governance_rule",
+        },
+        exc_info=(
+            type(exc),
+            exc,
+            exc.__traceback__,
+        ),
+    )
+
     return JSONResponse(
         status_code=400,
         content={
@@ -49,6 +79,18 @@ async def rule_configuration_error_handler(
     request: Request,
     exc: RuleConfigurationError,
 ):
+    logger.error(
+        "Rule configuration error occurred.",
+        extra={
+            "event": "rule_configuration_error",
+        },
+        exc_info=(
+            type(exc),
+            exc,
+            exc.__traceback__,
+        ),
+    )
+
     return JSONResponse(
         status_code=500,
         content={
@@ -63,6 +105,17 @@ async def governance_validation_error_handler(
     request: Request,
     exc: GovernanceValidationError,
 ):
+    logger.error(
+        "Governance validation error occurred.",
+        extra={
+            "event": "governance_validation_error",
+        },
+        exc_info=(
+            type(exc),
+            exc,
+            exc.__traceback__,
+        ),
+    )
     return JSONResponse(
         status_code=500,
         content={

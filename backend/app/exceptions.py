@@ -1,3 +1,9 @@
+import logging
+
+logger = logging.getLogger(
+    __name__
+)
+
 class ArchitectureGovernanceError(Exception):
     """
     Base exception for expected application-level errors.

@@ -473,3 +473,50 @@ def test_invalid_dsl_returns_parse_error_type():
         data["error_type"]
         == "architecture_parse_error"
     )
+
+def test_validate_file_rejects_invalid_utf8():
+    response = client.post(
+        "/api/governance/validate-file",
+        files={
+            "file": (
+                "invalid.dsl",
+                b"\xff\xfe\xfd",
+                "text/plain",
+            )
+        },
+    )
+
+    assert response.status_code == 400
+
+    data = response.json()
+
+    assert (
+        data["error_type"]
+        == "architecture_parse_error"
+    )
+
+    assert (
+        "UTF-8"
+        in data["detail"]
+    )    
+
+def test_validate_file_rejects_empty_dsl():
+    response = client.post(
+        "/api/governance/validate-file",
+        files={
+            "file": (
+                "empty.dsl",
+                b"",
+                "text/plain",
+            )
+        },
+    )
+
+    assert response.status_code == 400
+
+    data = response.json()
+
+    assert (
+        data["error_type"]
+        == "architecture_parse_error"
+    )    

@@ -177,6 +177,12 @@ class StructurizrParser:
                         tag_match.group("tags")
                     )
 
+                    if not tag_values:
+                        raise ArchitectureParseError(
+                            f"Malformed tags declaration on line {line_number}. "
+                            f"Tags must be quoted strings."
+                        )
+
                     for tag in tag_values:
                         normalised_tag = self._normalise_tag(tag)
 
