@@ -326,3 +326,109 @@ def test_validate_response_matches_governance_report_schema():
     assert validated.status == "PASS"
     assert validated.compliant is True
     assert validated.summary.rules_evaluated == 10
+
+def test_validate_specific_rule_that_passes():
+    response = client.post(
+        "/api/governance/validate?rule_id=ARCH-001",
+        json={
+            "architecture_file": "workspace5.dsl",
+            "dsl": read_workspace(
+                "workspace5.dsl"
+            ),
+        },
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["status"] == "PASS"
+
+    assert (
+        data["summary"]["rules_evaluated"]
+        == 1
+    )
+
+    assert (
+        data["summary"]["rules_passed"]
+        == 1
+    )
+
+    assert (
+        data["rule_results"][0]["rule_id"]
+        == "ARCH-001"
+    )
+
+def test_validate_specific_rule_arch_005():
+    response = client.post(
+        "/api/governance/validate?rule_id=ARCH-005",
+        json={
+            "architecture_file": "workspace5.dsl",
+            "dsl": read_workspace(
+                "workspace5.dsl"
+            ),
+        },
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["status"] == "FAIL"
+
+    assert (
+        data["summary"]["rules_evaluated"]
+        == 1
+    )
+
+    assert (
+        data["summary"]["rules_failed"]
+        == 1
+    )
+
+    assert len(
+        data["rule_results"]
+    ) == 1
+
+    assert (
+        data["rule_results"][0]["rule_id"]
+        == "ARCH-005"
+    )
+
+def test_validate_rejects_unknown_rule():
+    response = client.post(
+        "/api/governance/validate?rule_id=ARCH-999",
+        json={
+            "architecture_file": "workspace0.dsl",
+            "dsl": read_workspace(
+                "workspace0.dsl"
+            ),
+        },
+    )
+
+    assert response.status_code == 400
+
+    assert (
+        "Unknown or disabled governance rule"
+        in response.json()["detail"]
+    )
+
+def test_validate_without_rule_id_runs_all_rules():
+    response = client.post(
+        "/api/governance/validate",
+        json={
+            "architecture_file": "workspace0.dsl",
+            "dsl": read_workspace(
+                "workspace0.dsl"
+            ),
+        },
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert (
+        data["summary"]["rules_evaluated"]
+        == 10
+    )
