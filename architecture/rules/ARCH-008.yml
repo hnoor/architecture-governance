@@ -13,3 +13,4 @@ relationship:
 message: >
   Dependency path beginning at '{source.name}' has depth {actual_depth}.
   The maximum permitted dependency depth is {max_depth}.
+  Path: {path}

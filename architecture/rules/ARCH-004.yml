@@ -23,6 +23,7 @@ relationship:
   type: dependency
 
 message: >
+  Layering violation:
   Component '{source.name}' in layer '{source_layer}' must not depend on
   component '{target.name}' in higher layer '{target_layer}'.
   Dependencies must not travel upward through the architectural layers.

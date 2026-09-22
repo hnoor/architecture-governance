@@ -48,6 +48,7 @@ class GovernanceViolationResponse(BaseModel):
     )
 
     rule_id: str
+    name: str
 
     severity: Literal[
         "LOW",
