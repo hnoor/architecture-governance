@@ -229,3 +229,77 @@ def test_dsl_structure_validator_accepts_valid_workspace():
         }
         """
     )        
+
+def test_validate_uploaded_workspace0_returns_pass_report():
+    workspace_path = (
+        ARCHITECTURE_DIR / "workspace0.dsl"
+    )
+
+    with workspace_path.open("rb") as file_handle:
+
+        response = client.post(
+            "/api/governance/validate-file",
+            files={
+                "file": (
+                    "workspace0.dsl",
+                    file_handle,
+                    "text/plain",
+                )
+            },
+        )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["status"] == "PASS"
+    assert data["compliant"] is True
+    assert data["summary"]["rules_failed"] == 0
+
+def test_validate_uploaded_workspace5_returns_fail_report():
+    workspace_path = (
+        ARCHITECTURE_DIR / "workspace5.dsl"
+    )
+
+    with workspace_path.open("rb") as file_handle:
+
+        response = client.post(
+            "/api/governance/validate-file",
+            files={
+                "file": (
+                    "workspace5.dsl",
+                    file_handle,
+                    "text/plain",
+                )
+            },
+        )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["status"] == "FAIL"
+    assert data["compliant"] is False
+
+    failed_rules = [
+        result
+        for result in data["rule_results"]
+        if result["status"] == "FAIL"
+    ]
+
+    assert len(failed_rules) == 1
+    assert failed_rules[0]["rule_id"] == "ARCH-005"
+
+def test_validate_file_rejects_non_dsl_file():
+    response = client.post(
+        "/api/governance/validate-file",
+        files={
+            "file": (
+                "architecture.txt",
+                b"not dsl",
+                "text/plain",
+            )
+        },
+    )
+
+    assert response.status_code == 400

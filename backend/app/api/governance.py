@@ -1,7 +1,4 @@
-import tempfile
-from pathlib import Path
-
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, UploadFile, File
 
 from app.api.schemas import GovernanceValidationRequest
 from app.architecture.parser import StructurizrParser
@@ -57,56 +54,17 @@ def validate_dsl_structure(dsl: str) -> None:
 def validate_architecture(
     request: GovernanceValidationRequest,
 ) -> dict:
-    """
-    Validate Structurizr DSL against all enabled deterministic
-    architecture governance rules.
 
-    Valid DSL with governance violations:
-        HTTP 200 + FAIL GovernanceReport
-
-    Valid compliant DSL:
-        HTTP 200 + PASS GovernanceReport
-
-    Structurally invalid DSL:
-        HTTP 400
-    """
-
-    # IMPORTANT:
-    # Validate BEFORE creating the parser or temporary file.
     try:
         validate_dsl_structure(
             request.dsl
         )
 
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=400,
-            detail=str(exc),
-        ) from exc
+        parser = StructurizrParser()
+        engine = GovernanceEngine()
 
-    parser = StructurizrParser()
-    engine = GovernanceEngine()
-
-    temp_file_path: Path | None = None
-
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            suffix=".dsl",
-            encoding="utf-8",
-            delete=False,
-        ) as temp_file:
-
-            temp_file.write(
-                request.dsl
-            )
-
-            temp_file_path = Path(
-                temp_file.name
-            )
-
-        architecture = parser.parse_file(
-            temp_file_path
+        architecture = parser.parse_text(
+            request.dsl
         )
 
         report = engine.validate(
@@ -116,8 +74,11 @@ def validate_architecture(
 
         return report.to_dict()
 
-    except HTTPException:
-        raise
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc),
+        ) from exc
 
     except Exception as exc:
         raise HTTPException(
@@ -128,9 +89,68 @@ def validate_architecture(
             ),
         ) from exc
 
-    finally:
-        if (
-            temp_file_path is not None
-            and temp_file_path.exists()
-        ):
-            temp_file_path.unlink()
+@router.post("/validate-file")
+async def validate_architecture_file(
+    file: UploadFile = File(...),
+) -> dict:
+    """
+    Validate an uploaded Structurizr DSL file.
+
+    The uploaded file is read into memory and passed directly
+    to StructurizrParser.parse_text().
+    """
+
+    if not file.filename:
+        raise HTTPException(
+            status_code=400,
+            detail="Uploaded file must have a filename.",
+        )
+
+    if not file.filename.lower().endswith(".dsl"):
+        raise HTTPException(
+            status_code=400,
+            detail="Only .dsl architecture files are supported.",
+        )
+
+    try:
+        raw_content = await file.read()
+
+        dsl = raw_content.decode("utf-8")
+
+    except UnicodeDecodeError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail="Uploaded DSL file must be UTF-8 encoded.",
+        ) from exc
+
+    try:
+        validate_dsl_structure(dsl)
+
+        parser = StructurizrParser()
+        engine = GovernanceEngine()
+
+        architecture = parser.parse_text(
+            dsl
+        )
+
+        report = engine.validate(
+            architecture,
+            file.filename,
+        )
+
+        return report.to_dict()
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc),
+        ) from exc
+
+    except Exception as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Unable to parse architecture DSL: "
+                f"{exc}"
+            ),
+        ) from exc
