@@ -9,4 +9,4 @@ relationship:
 
 message: >
   Circular dependency detected among components:
-  {cycle}.
+  '{cycle}'.

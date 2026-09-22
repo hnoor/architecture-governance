@@ -1,10 +1,13 @@
+from typing import Any
+
 from app.architecture.models import Architecture
 from app.governance.models import GovernanceViolation
 
 
 def check_arch_002(
     architecture: Architecture,
-) -> list[GovernanceViolation]:
+    config: dict[str, Any] | None = None,
+    ) -> list[GovernanceViolation]:
     """
     ARCH-002
 
@@ -13,7 +16,29 @@ def check_arch_002(
     A circular dependency exists when a directed path
     can eventually return to its starting component.
     """
+    config = config or {}
 
+    id = (
+        config
+        .get("id", "ARCH-002")
+    )
+    name = (
+            config
+            .get("name", "Circular Dependency Prohibited")
+    )
+      
+    severity = (
+        config
+        .get("severity", "HIGH")
+    )
+
+    message_template = config.get(
+            "message",
+            (
+                "Circular dependency detected among components:'{cycle}'."
+            ),
+        )
+      
     violations: list[GovernanceViolation] = []
 
     # Build adjacency list
@@ -110,10 +135,16 @@ def check_arch_002(
 
             assert first_component is not None
             assert last_component is not None
+
+            message = message_template.format(
+                            cycle=cycle_description,
+                        )
+
             violations.append(
                 GovernanceViolation(
-                    rule_id="ARCH-002",
-                    severity="HIGH",
+                    rule_id=id,
+                    name=name,
+                    severity=severity,
 
                     source_id=first_component.id,
                     source_name=first_component.name,
@@ -123,10 +154,7 @@ def check_arch_002(
                     target_name=last_component.name,
                     target_tags=last_component.tags,
 
-                    message=(
-                        "Circular dependency detected: "
-                        f"{cycle_description}"
-                    ),
+                    message=message,
                 )
             )
 

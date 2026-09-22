@@ -9,16 +9,38 @@ class GovernanceEngine:
         self,
         architecture: Architecture,
         architecture_file: str = "unknown",
+        rule_id: str | None = None,
     ) -> GovernanceReport:
 
         rule_results: list[RuleResult] = []
 
-        for rule in RULE_REGISTRY:
+        enabled_rules = [
+            rule
+            for rule in RULE_REGISTRY
+            if rule.enabled
+        ]
 
-            if not rule.enabled:
-                continue
+        if rule_id is not None:
+            normalized_rule_id = rule_id.strip().upper()
 
-            violations = rule.check(architecture)
+            enabled_rules = [
+                rule
+                for rule in enabled_rules
+                if rule.rule_id == normalized_rule_id
+            ]
+
+            if not enabled_rules:
+                raise ValueError(
+                    f"Unknown or disabled governance rule: "
+                    f"{normalized_rule_id}"
+                )
+
+        for rule in enabled_rules:
+
+            violations = rule.check(
+                architecture,
+                rule.config,
+            )
 
             status = (
                 "PASS"
@@ -39,12 +61,13 @@ class GovernanceEngine:
 
         rules_passed = sum(
             1
-            for rule_result in rule_results
-            if rule_result.passed
+            for result in rule_results
+            if result.passed
         )
 
         rules_failed = (
-            rules_evaluated - rules_passed
+            rules_evaluated
+            - rules_passed
         )
 
         overall_status = (

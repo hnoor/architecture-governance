@@ -11,5 +11,5 @@ relationship:
   type: dependency
 
 message: >
-  Component '{source.name}' has {actual_count} outgoing dependencies.
+  Component '{source}' has {actual_count} outgoing dependencies.
   The maximum permitted number is {max_count}.

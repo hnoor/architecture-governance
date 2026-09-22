@@ -5,6 +5,7 @@ import pytest
 
 from app.api.governance import validate_dsl_structure
 from app.main import app
+from backend.app.api.schemas import GovernanceReportResponse
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -303,3 +304,25 @@ def test_validate_file_rejects_non_dsl_file():
     )
 
     assert response.status_code == 400
+
+def test_validate_response_matches_governance_report_schema():
+    response = client.post(
+        "/api/governance/validate",
+        json={
+            "architecture_file": "workspace0.dsl",
+            "dsl": read_workspace(
+                "workspace0.dsl"
+            ),
+        },
+    )
+
+    assert response.status_code == 200
+
+    validated = GovernanceReportResponse(
+        **response.json()
+    )
+
+    assert validated.schema_version == "1.0"
+    assert validated.status == "PASS"
+    assert validated.compliant is True
+    assert validated.summary.rules_evaluated == 10

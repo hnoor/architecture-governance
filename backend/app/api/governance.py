@@ -1,6 +1,15 @@
-from fastapi import APIRouter, HTTPException, UploadFile, File
+from fastapi import ( 
+    APIRouter, 
+    HTTPException,
+    UploadFile, 
+    File,
+    Query,
+)
 
-from app.api.schemas import GovernanceValidationRequest
+from app.api.schemas import (
+    GovernanceReportResponse,
+    GovernanceValidationRequest,
+)
 from app.architecture.parser import StructurizrParser
 from app.governance.engine import GovernanceEngine
 
@@ -50,9 +59,20 @@ def validate_dsl_structure(dsl: str) -> None:
         )
 
 
-@router.post("/validate")
+@router.post(
+    "/validate",
+    response_model=GovernanceReportResponse,
+)
 def validate_architecture(
     request: GovernanceValidationRequest,
+    rule_id: str | None = Query(
+        default=None,
+        description=(
+            "Optional governance rule ID. "
+            "Example: ARCH-005. "
+            "If omitted, all enabled rules are evaluated."
+        ),
+    ),
 ) -> dict:
 
     try:
@@ -70,6 +90,7 @@ def validate_architecture(
         report = engine.validate(
             architecture,
             request.architecture_file,
+            rule_id=rule_id,
         )
 
         return report.to_dict()
@@ -89,9 +110,19 @@ def validate_architecture(
             ),
         ) from exc
 
-@router.post("/validate-file")
+@router.post(
+    "/validate-file",
+    response_model=GovernanceReportResponse,
+)
 async def validate_architecture_file(
     file: UploadFile = File(...),
+    rule_id: str | None = Query(
+        default=None,
+        description=(
+            "Optional governance rule ID. "
+            "If omitted, all enabled rules are evaluated."
+        ),
+    ),
 ) -> dict:
     """
     Validate an uploaded Structurizr DSL file.
@@ -136,6 +167,7 @@ async def validate_architecture_file(
         report = engine.validate(
             architecture,
             file.filename,
+            rule_id=rule_id,
         )
 
         return report.to_dict()

@@ -19,4 +19,4 @@ relationship:
 message: >
   Database '{target.name}' is directly depended on by
   {actual_count} service components. The maximum permitted
-  number is {max_count}.
+  number is {max_count}. Services: {services}

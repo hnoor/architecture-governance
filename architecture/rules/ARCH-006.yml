@@ -1,6 +1,6 @@
 id: ARCH-006
 name: Orphan Component
-severity: MEDIUM
+severity: LOW
 
 type: orphan_component
 

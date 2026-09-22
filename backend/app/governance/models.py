@@ -10,6 +10,7 @@ GOVERNANCE_SCHEMA_VERSION = "1.0"
 class GovernanceViolation:
     rule_id: str
     severity: str
+    name: str
 
     source_id: str
     source_name: str
@@ -29,6 +30,7 @@ class GovernanceViolation:
 
         return {
             "rule_id": self.rule_id,
+            "name": self.name,
             "severity": self.severity,
             "source": {
                 "id": self.source_id,
