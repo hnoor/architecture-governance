@@ -9,10 +9,7 @@ from .models import (
 
 
 class ArchitectureParseError(Exception):
-    """
-    Raised when the Architecture-as-Code file cannot be parsed.
-    """
-
+    """Raised when the Architecture-as-Code definition cannot be parsed."""
     pass
 
 
@@ -20,25 +17,10 @@ class StructurizrParser:
     """
     Parser for the subset of Structurizr DSL required by the
     Architecture Governance MVP.
-
-    Supported:
-
-    - workspace
-    - model
-    - person
-    - softwareSystem
-    - container
-    - tags
-    - relationships
-    - nested software-system containers
-
-    The parser deliberately ignores views because views are
-    presentation concerns and are not required by the governance
-    engine.
     """
 
     COMPONENT_PATTERN = re.compile(
-        r"""
+        r'''
         ^
         (?P<id>[A-Za-z_][A-Za-z0-9_-]*)
         \s*=\s*
@@ -53,23 +35,23 @@ class StructurizrParser:
         )
         \s+
         "(?P<name>[^"]+)"
-        """,
+        ''',
         re.VERBOSE,
     )
 
     TAGS_PATTERN = re.compile(
-        r"""
+        r'''
         ^\s*
         tags
         \s+
         (?P<tags>.+?)
         \s*$
-        """,
+        ''',
         re.VERBOSE,
     )
 
     RELATIONSHIP_PATTERN = re.compile(
-        r"""
+        r'''
         ^
         (?P<source>[A-Za-z_][A-Za-z0-9_-]*)
         \s*
@@ -78,21 +60,17 @@ class StructurizrParser:
         (?P<target>[A-Za-z_][A-Za-z0-9_-]*)
         (?P<properties>.*)
         $
-        """,
+        ''',
         re.VERBOSE,
     )
 
-    QUOTED_STRING_PATTERN = re.compile(
-        r'"([^"]*)"'
-    )
+    QUOTED_STRING_PATTERN = re.compile(r'"([^"]*)"')
 
     def parse_file(
         self,
-        file_path: str | Path
+        file_path: str | Path,
     ) -> Architecture:
-        """
-        Parse a Structurizr DSL file.
-        """
+        """Parse a Structurizr DSL file."""
 
         path = Path(file_path)
 
@@ -107,72 +85,72 @@ class StructurizrParser:
             )
 
         try:
-            content = path.read_text(
-                encoding="utf-8"
-            )
+            content = path.read_text(encoding="utf-8")
         except OSError as exc:
             raise ArchitectureParseError(
                 f"Unable to read architecture file: {path}"
             ) from exc
 
-        return self.parse(content)
+        return self.parse_text(content)
 
-    def parse(
+    def parse_text(
         self,
-        content: str
+        dsl: str,
     ) -> Architecture:
-        """
-        Parse Structurizr DSL content.
-        """
+        """Parse Structurizr DSL supplied directly as text."""
+
+        if not isinstance(dsl, str):
+            raise ArchitectureParseError(
+                "Architecture DSL must be provided as text."
+            )
+
+        content = dsl.strip()
+
+        if not content:
+            raise ArchitectureParseError(
+                "Architecture DSL is empty."
+            )
+
+        lowered = content.lower()
+
+        if not lowered.startswith("workspace"):
+            raise ArchitectureParseError(
+                "Structurizr DSL must begin with a workspace declaration."
+            )
+
+        if "model" not in lowered:
+            raise ArchitectureParseError(
+                "Structurizr DSL must contain a model block."
+            )
+
+        if content.count("{") != content.count("}"):
+            raise ArchitectureParseError(
+                "Structurizr DSL contains unbalanced braces."
+            )
 
         content = self._remove_comments(content)
 
         architecture = Architecture()
-
         lines = content.splitlines()
 
         inside_model = False
         inside_views = False
-
         current_component: Component | None = None
         component_stack: list[str] = []
 
-        for line_number, raw_line in enumerate(
-            lines,
-            start=1
-        ):
-
+        for line_number, raw_line in enumerate(lines, start=1):
             line = raw_line.strip()
 
             if not line:
                 continue
 
-            # ---------------------------------------------------------
-            # Ignore comments
-            # ---------------------------------------------------------
-
-            if line.startswith("//"):
-                continue
-
-            # ---------------------------------------------------------
-            # Workspace
-            # ---------------------------------------------------------
-
             if line.startswith("workspace "):
                 continue
-
-            # ---------------------------------------------------------
-            # Model block
-            # ---------------------------------------------------------
 
             if line == "model {":
                 inside_model = True
                 inside_views = False
                 continue
-
-            # ---------------------------------------------------------
-            # Views block
-            # ---------------------------------------------------------
 
             if line == "views {":
                 inside_views = True
@@ -181,87 +159,45 @@ class StructurizrParser:
                 component_stack.clear()
                 continue
 
-            # We don't need anything inside views for governance.
             if inside_views:
                 continue
 
             if not inside_model:
                 continue
 
-            # ---------------------------------------------------------
-            # Closing braces
-            # ---------------------------------------------------------
-
             if line == "}":
-
-                if current_component is not None:
-                    current_component = None
-
                 if component_stack:
                     component_stack.pop()
 
-                if not component_stack:
-                    current_component = None
-
+                current_component = None
                 continue
 
-            # ---------------------------------------------------------
-            # Tags
-            # ---------------------------------------------------------
-
             if current_component is not None:
-
                 tag_match = self.TAGS_PATTERN.match(line)
 
                 if tag_match:
-
-                    tag_values = (
-                        self._extract_quoted_strings(
-                            tag_match.group("tags")
-                        )
+                    tag_values = self._extract_quoted_strings(
+                        tag_match.group("tags")
                     )
 
                     for tag in tag_values:
-
-                        normalised_tag = (
-                            self._normalise_tag(tag)
-                        )
+                        normalised_tag = self._normalise_tag(tag)
 
                         if normalised_tag not in current_component.tags:
-                            current_component.tags.append(
-                                normalised_tag
-                            )
+                            current_component.tags.append(normalised_tag)
 
                     continue
 
-            # ---------------------------------------------------------
-            # Component declaration
-            # ---------------------------------------------------------
-
-            component_match = (
-                self.COMPONENT_PATTERN.match(line)
-            )
+            component_match = self.COMPONENT_PATTERN.match(line)
 
             if component_match:
+                component_id = component_match.group("id")
+                component_type = component_match.group("type")
+                component_name = component_match.group("name")
 
-                component_id = (
-                    component_match.group("id")
-                )
-
-                component_type = (
-                    component_match.group("type")
-                )
-
-                component_name = (
-                    component_match.group("name")
-                )
-
-                if architecture.get_component(
-                    component_id
-                ):
+                if architecture.get_component(component_id):
                     raise ArchitectureParseError(
-                        f"Duplicate component ID "
-                        f"'{component_id}' "
+                        f"Duplicate component ID '{component_id}' "
                         f"on line {line_number}"
                     )
 
@@ -278,75 +214,39 @@ class StructurizrParser:
                     parent_id=parent_id,
                 )
 
-                architecture.components.append(
-                    component
-                )
+                architecture.components.append(component)
 
-                # Determine whether this line opens
-                # a nested block.
                 if line.endswith("{"):
-
-                    component_stack.append(
-                        component_id
-                    )
-
+                    component_stack.append(component_id)
                     current_component = component
-
                 else:
-
                     current_component = None
 
                 continue
 
-            # ---------------------------------------------------------
-            # Relationship
-            # ---------------------------------------------------------
-
-            relationship_match = (
-                self.RELATIONSHIP_PATTERN.match(line)
-            )
+            relationship_match = self.RELATIONSHIP_PATTERN.match(line)
 
             if relationship_match:
+                source_id = relationship_match.group("source")
+                target_id = relationship_match.group("target")
+                properties = relationship_match.group("properties")
 
-                source_id = (
-                    relationship_match.group("source")
-                )
-
-                target_id = (
-                    relationship_match.group("target")
-                )
-
-                properties = (
-                    relationship_match.group("properties")
-                )
-
-                source = architecture.get_component(
-                    source_id
-                )
-
-                target = architecture.get_component(
-                    target_id
-                )
+                source = architecture.get_component(source_id)
+                target = architecture.get_component(target_id)
 
                 if source is None:
                     raise ArchitectureParseError(
-                        f"Relationship references unknown "
-                        f"source '{source_id}' "
-                        f"on line {line_number}"
+                        f"Relationship references unknown source "
+                        f"'{source_id}' on line {line_number}"
                     )
 
                 if target is None:
                     raise ArchitectureParseError(
-                        f"Relationship references unknown "
-                        f"target '{target_id}' "
-                        f"on line {line_number}"
+                        f"Relationship references unknown target "
+                        f"'{target_id}' on line {line_number}"
                     )
 
-                quoted_values = (
-                    self._extract_quoted_strings(
-                        properties
-                    )
-                )
+                quoted_values = self._extract_quoted_strings(properties)
 
                 description = (
                     quoted_values[0]
@@ -371,64 +271,63 @@ class StructurizrParser:
 
                 continue
 
-            # ---------------------------------------------------------
-            # Other model properties
-            # ---------------------------------------------------------
-
-            # These are intentionally ignored:
-            #
-            # description
-            # technology
-            # properties
-            # tags already handled above
-            #
-            # They aren't required for ARCH-001.
+        if not architecture.components:
+            raise ArchitectureParseError(
+                "No architecture components were found in the model."
+            )
 
         return architecture
 
+    def parse(
+        self,
+        content: str,
+    ) -> Architecture:
+        """Backwards-compatible alias for parse_text()."""
+        return self.parse_text(content)
+
+    def file(
+        self,
+        file_path: str | Path,
+    ) -> Architecture:
+        """Backwards-compatible alias for parse_file()."""
+        return self.parse_file(file_path)
+
+    def text(
+        self,
+        dsl: str,
+    ) -> Architecture:
+        """Backwards-compatible alias for parse_text()."""
+        return self.parse_text(dsl)
+
     @staticmethod
     def _extract_quoted_strings(
-        value: str
+        value: str,
     ) -> list[str]:
-        """
-        Extract all quoted strings from a DSL expression.
-        """
+        """Extract all quoted strings from a DSL expression."""
 
         return [
             match.group(1)
-            for match in StructurizrParser
-            .QUOTED_STRING_PATTERN
-            .finditer(value)
+            for match in StructurizrParser.QUOTED_STRING_PATTERN.finditer(value)
         ]
 
     @staticmethod
     def _normalise_tag(
-        tag: str
+        tag: str,
     ) -> str:
-        """
-        Normalise tags for deterministic comparisons.
-        """
-
+        """Normalise tags for deterministic comparisons."""
         return tag.strip().lower()
 
     @staticmethod
     def _remove_comments(
-        content: str
+        content: str,
     ) -> str:
-        """
-        Remove single-line comments.
-        """
+        """Remove supported single-line comments."""
 
         lines = []
 
         for line in content.splitlines():
-
-            cleaned = re.sub(
-                r"//.*$",
-                "",
-                line
-            )
-
+            cleaned = re.sub(r"//.*$", "", line)
+            cleaned = re.sub(r"#.*$", "", cleaned)
             lines.append(cleaned)
 
         return "\n".join(lines)
