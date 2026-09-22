@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pydantic
+PyYAML
+python-multipart
+httpx
+pytest
+pytest-cov
