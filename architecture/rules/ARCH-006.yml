@@ -1,8 +1,11 @@
 id: ARCH-006
 name: Orphan Component
-severity: LOW
+severity: MEDIUM
 
 type: orphan_component
+
+scope:
+  leaf_elements_only: true
 
 relationship:
   type: dependency

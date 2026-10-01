@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from app.architecture.models import Architecture, Component
 from app.architecture.parser import StructurizrParser
 from app.governance.engine import GovernanceEngine
 from app.governance.rules.arch_006 import check_arch_006
@@ -61,4 +62,71 @@ def test_workspace6_fails_only_arch_006():
     assert_only_rule_failed(
         report,
         "ARCH-006",
+    )
+
+def test_arch_006_ignores_c4_structural_elements():
+    architecture = Architecture(
+        components=[
+            Component(
+                id="system",
+                name="PointOfSaleSystem",
+                tags=["pos system"],
+                element_type="softwareSystem",
+                parent_id=None,
+            ),
+            Component(
+                id="application",
+                name="ShopApplication",
+                tags=["application"],
+                element_type="container",
+                parent_id="system",
+            ),
+            Component(
+                id="ui",
+                name="POS UI",
+                tags=["ui layer"],
+                element_type="component",
+                parent_id="application",
+            ),
+        ],
+        relationships=[],
+    )
+
+    violations = check_arch_006(
+        architecture
+    )
+
+    violating_ids = {
+        violation.source_id
+        for violation in violations
+    }
+
+    assert "system" not in violating_ids
+    assert "application" not in violating_ids
+
+    # The actual leaf has no relationships,
+    # so it should still be considered orphaned.
+    assert "ui" in violating_ids
+
+def test_arch_006_detects_orphan_component():
+    architecture = Architecture(
+        components=[
+                Component(
+                id="unused",
+                name="Unused Service",
+                tags=["service layer"],
+                element_type="component",
+            ),
+        ],
+        relationships=[],
+    )
+
+    violations = check_arch_006(
+        architecture
+    )
+
+    assert len(violations) == 1
+    assert (
+        violations[0].source_name
+        == "Unused Service"
     )
