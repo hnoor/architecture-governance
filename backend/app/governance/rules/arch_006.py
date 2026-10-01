@@ -55,6 +55,30 @@ def check_arch_006(
             "ARCH-006 type must be 'orphan_component'."
         )
 
+    #---------------------------------------------------------
+    # Scope configuration
+    #---------------------------------------------------------
+
+    scope = config.get(
+        "scope",
+        {},
+    )
+
+    leaf_elements_only = scope.get(
+        "leaf_elements_only",
+        True,
+    )
+
+    if not isinstance(
+        leaf_elements_only,
+        bool,
+    ):
+        raise ValueError(
+            "ARCH-006 scope.leaf_elements_only "
+            "must be a boolean."
+        )
+
+
     # ---------------------------------------------------------
     # Relationship configuration
     # ---------------------------------------------------------
@@ -122,7 +146,7 @@ def check_arch_006(
     # ---------------------------------------------------------
     # Count incoming and outgoing dependencies
     # ---------------------------------------------------------
-
+    
     incoming_counts: dict[str, int] = {
         component.id: 0
         for component in architecture.components
@@ -131,6 +155,12 @@ def check_arch_006(
     outgoing_counts: dict[str, int] = {
         component.id: 0
         for component in architecture.components
+    }
+
+    parent_ids = {
+        component.parent_id
+        for component in architecture.components
+        if component.parent_id is not None
     }
 
     for relationship in architecture.relationships:
@@ -153,6 +183,12 @@ def check_arch_006(
 
     for component in architecture.components:
 
+        if (
+            leaf_elements_only
+            and component.id in parent_ids
+        ):
+            continue
+
         incoming = incoming_counts[
             component.id
         ]
@@ -166,6 +202,8 @@ def check_arch_006(
             or outgoing != expected_outgoing
         ):
             continue
+
+        # create violation...
 
         message = message_template.format(
             source=component,
