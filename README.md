@@ -14,6 +14,15 @@ The backend currently includes:
 * FastAPI/OpenAPI documentation
 * automated pytest coverage
 
+### Start the application
+
+From the repository root:
+
+```powershell
+.\start.ps1
+```
+
+
 ### Starting the API
 
 From the project root, activate the Python virtual environment.
