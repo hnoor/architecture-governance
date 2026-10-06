@@ -13,9 +13,7 @@ class JsonFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
         log_data: dict[str, Any] = {
-            "timestamp": datetime.now(
-                timezone.utc
-            ).isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "level": record.levelname,
             "logger": record.name,
             "message": record.getMessage(),
@@ -43,11 +41,7 @@ class JsonFormatter(logging.Formatter):
                 log_data[field] = value
 
         if record.exc_info:
-            log_data["exception"] = (
-                self.formatException(
-                    record.exc_info
-                )
-            )
+            log_data["exception"] = self.formatException(record.exc_info)
 
         return json.dumps(
             log_data,
@@ -79,27 +73,18 @@ def configure_logging() -> Path:
     Returns the created log file path.
     """
 
-    project_root = Path(
-        __file__
-    ).resolve().parents[2]
+    project_root = Path(__file__).resolve().parents[2]
 
-    log_directory = (
-        project_root / ".logs"
-    )
+    log_directory = project_root / ".logs"
 
     log_directory.mkdir(
         parents=True,
         exist_ok=True,
     )
 
-    log_filename = datetime.now().strftime(
-        "%Y-%m-%d.log"
-    )
+    log_filename = datetime.now().strftime("%Y-%m-%d.log")
 
-    log_file = (
-        log_directory
-        / log_filename
-    )
+    log_file = log_directory / log_filename
 
     formatter = JsonFormatter()
 
@@ -112,34 +97,22 @@ def configure_logging() -> Path:
         encoding="utf-8",
     )
 
-    file_handler.setLevel(
-        logging.DEBUG
-    )
+    file_handler.setLevel(logging.DEBUG)
 
-    file_handler.setFormatter(
-        formatter
-    )
+    file_handler.setFormatter(formatter)
 
     # ---------------------------------------------------------
     # Console handler
     # Exceptions only
     # ---------------------------------------------------------
 
-    console_handler = logging.StreamHandler(
-        sys.stderr
-    )
+    console_handler = logging.StreamHandler(sys.stderr)
 
-    console_handler.setLevel(
-        logging.ERROR
-    )
+    console_handler.setLevel(logging.ERROR)
 
-    console_handler.addFilter(
-        ExceptionOnlyFilter()
-    )
+    console_handler.addFilter(ExceptionOnlyFilter())
 
-    console_handler.setFormatter(
-        formatter
-    )
+    console_handler.setFormatter(formatter)
 
     # ---------------------------------------------------------
     # Root logger
@@ -149,16 +122,10 @@ def configure_logging() -> Path:
 
     root_logger.handlers.clear()
 
-    root_logger.setLevel(
-        logging.DEBUG
-    )
+    root_logger.setLevel(logging.DEBUG)
 
-    root_logger.addHandler(
-        file_handler
-    )
+    root_logger.addHandler(file_handler)
 
-    root_logger.addHandler(
-        console_handler
-    )
+    root_logger.addHandler(console_handler)
 
     return log_file

@@ -6,7 +6,6 @@ from app.governance.engine import GovernanceEngine
 from app.governance.rules.arch_006 import check_arch_006
 from helpers import assert_only_rule_failed
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
 
@@ -14,9 +13,7 @@ ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
 def test_workspace0_has_no_arch_006_violation():
     parser = StructurizrParser()
 
-    architecture = parser.parse_file(
-        ARCHITECTURE_DIR / "workspace0.dsl"
-    )
+    architecture = parser.parse_file(ARCHITECTURE_DIR / "workspace0.dsl")
 
     violations = check_arch_006(architecture)
 
@@ -26,9 +23,7 @@ def test_workspace0_has_no_arch_006_violation():
 def test_workspace6_has_arch_006_violation():
     parser = StructurizrParser()
 
-    architecture = parser.parse_file(
-        ARCHITECTURE_DIR / "workspace6.dsl"
-    )
+    architecture = parser.parse_file(ARCHITECTURE_DIR / "workspace6.dsl")
 
     violations = check_arch_006(architecture)
 
@@ -48,9 +43,7 @@ def test_workspace6_has_arch_006_violation():
 def test_workspace6_fails_only_arch_006():
     parser = StructurizrParser()
 
-    architecture = parser.parse_file(
-        ARCHITECTURE_DIR / "workspace6.dsl"
-    )
+    architecture = parser.parse_file(ARCHITECTURE_DIR / "workspace6.dsl")
 
     engine = GovernanceEngine()
 
@@ -63,6 +56,7 @@ def test_workspace6_fails_only_arch_006():
         report,
         "ARCH-006",
     )
+
 
 def test_arch_006_ignores_c4_structural_elements():
     architecture = Architecture(
@@ -92,14 +86,9 @@ def test_arch_006_ignores_c4_structural_elements():
         relationships=[],
     )
 
-    violations = check_arch_006(
-        architecture
-    )
+    violations = check_arch_006(architecture)
 
-    violating_ids = {
-        violation.source_id
-        for violation in violations
-    }
+    violating_ids = {violation.source_id for violation in violations}
 
     assert "system" not in violating_ids
     assert "application" not in violating_ids
@@ -108,10 +97,11 @@ def test_arch_006_ignores_c4_structural_elements():
     # so it should still be considered orphaned.
     assert "ui" in violating_ids
 
+
 def test_arch_006_detects_orphan_component():
     architecture = Architecture(
         components=[
-                Component(
+            Component(
                 id="unused",
                 name="Unused Service",
                 tags=["service layer"],
@@ -121,12 +111,7 @@ def test_arch_006_detects_orphan_component():
         relationships=[],
     )
 
-    violations = check_arch_006(
-        architecture
-    )
+    violations = check_arch_006(architecture)
 
     assert len(violations) == 1
-    assert (
-        violations[0].source_name
-        == "Unused Service"
-    )
+    assert violations[0].source_name == "Unused Service"

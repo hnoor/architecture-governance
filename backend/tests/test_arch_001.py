@@ -1,10 +1,9 @@
 from pathlib import Path
 
-from helpers import assert_only_rule_failed
 from app.architecture.parser import StructurizrParser
 from app.governance.engine import GovernanceEngine
 from app.governance.rules.arch_001 import check_arch_001
-
+from helpers import assert_only_rule_failed
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
@@ -13,9 +12,7 @@ ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
 def test_workspace0_has_no_arch_001_violation():
     parser = StructurizrParser()
 
-    architecture = parser.parse_file(
-        ARCHITECTURE_DIR / "workspace0.dsl"
-    )
+    architecture = parser.parse_file(ARCHITECTURE_DIR / "workspace0.dsl")
 
     violations = check_arch_001(architecture)
 
@@ -25,9 +22,7 @@ def test_workspace0_has_no_arch_001_violation():
 def test_workspace1_has_arch_001_violation():
     parser = StructurizrParser()
 
-    architecture = parser.parse_file(
-        ARCHITECTURE_DIR / "workspace1.dsl"
-    )
+    architecture = parser.parse_file(ARCHITECTURE_DIR / "workspace1.dsl")
 
     violations = check_arch_001(architecture)
 
@@ -44,9 +39,7 @@ def test_workspace1_has_arch_001_violation():
 def test_workspace1_fails_only_arch_001():
     parser = StructurizrParser()
 
-    architecture = parser.parse_file(
-        ARCHITECTURE_DIR / "workspace1.dsl"
-    )
+    architecture = parser.parse_file(ARCHITECTURE_DIR / "workspace1.dsl")
 
     engine = GovernanceEngine()
 

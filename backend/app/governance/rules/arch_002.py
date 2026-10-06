@@ -7,7 +7,7 @@ from app.governance.models import GovernanceViolation
 def check_arch_002(
     architecture: Architecture,
     config: dict[str, Any] | None = None,
-    ) -> list[GovernanceViolation]:
+) -> list[GovernanceViolation]:
     """
     ARCH-002
 
@@ -18,27 +18,16 @@ def check_arch_002(
     """
     config = config or {}
 
-    id = (
-        config
-        .get("id", "ARCH-002")
-    )
-    name = (
-            config
-            .get("name", "Circular Dependency Prohibited")
-    )
-      
-    severity = (
-        config
-        .get("severity", "HIGH")
-    )
+    id = config.get("id", "ARCH-002")
+    name = config.get("name", "Circular Dependency Prohibited")
+
+    severity = config.get("severity", "HIGH")
 
     message_template = config.get(
-            "message",
-            (
-                "Circular dependency detected among components:'{cycle}'."
-            ),
-        )
-      
+        "message",
+        ("Circular dependency detected among components:'{cycle}'."),
+    )
+
     violations: list[GovernanceViolation] = []
 
     # Build adjacency list
@@ -48,9 +37,7 @@ def check_arch_002(
         graph[component.id] = []
 
     for relationship in architecture.relationships:
-        graph[relationship.source_id].append(
-            relationship.target_id
-        )
+        graph[relationship.source_id].append(relationship.target_id)
 
     # Find cycles using DFS
     visited: set[str] = set()
@@ -66,9 +53,7 @@ def check_arch_002(
         path.append(node_id)
 
         for neighbour_id in graph.get(node_id, []):
-
             if neighbour_id not in visited:
-
                 cycle = find_cycle(
                     neighbour_id,
                     path,
@@ -78,15 +63,9 @@ def check_arch_002(
                     return cycle
 
             elif neighbour_id in recursion_stack:
+                cycle_start = path.index(neighbour_id)
 
-                cycle_start = path.index(
-                    neighbour_id
-                )
-
-                return (
-                    path[cycle_start:]
-                    + [neighbour_id]
-                )
+                return path[cycle_start:] + [neighbour_id]
 
         path.pop()
         recursion_stack.remove(node_id)
@@ -95,7 +74,6 @@ def check_arch_002(
 
     # Search the graph
     for component_id in graph:
-
         if component_id in visited:
             continue
 
@@ -105,55 +83,38 @@ def check_arch_002(
         )
 
         if cycle:
-
             component_names = []
 
             for component_id in cycle:
-
-                component = (
-                    architecture.get_component(
-                        component_id
-                    )
-                )
+                component = architecture.get_component(component_id)
 
                 if component:
-                    component_names.append(
-                        component.name
-                    )
+                    component_names.append(component.name)
 
-            cycle_description = " → ".join(
-                component_names
-            )
+            cycle_description = " → ".join(component_names)
 
-            first_component = architecture.get_component(
-                cycle[0]
-            )
+            first_component = architecture.get_component(cycle[0])
 
-            last_component = architecture.get_component(
-                cycle[1]
-            )
+            last_component = architecture.get_component(cycle[1])
 
             assert first_component is not None
             assert last_component is not None
 
             message = message_template.format(
-                            cycle=cycle_description,
-                        )
+                cycle=cycle_description,
+            )
 
             violations.append(
                 GovernanceViolation(
                     rule_id=id,
                     name=name,
                     severity=severity,
-
                     source_id=first_component.id,
                     source_name=first_component.name,
                     source_tags=first_component.tags,
-
                     target_id=last_component.id,
                     target_name=last_component.name,
                     target_tags=last_component.tags,
-
                     message=message,
                 )
             )

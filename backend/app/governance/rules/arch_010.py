@@ -3,7 +3,6 @@ from typing import Any
 from app.architecture.models import Architecture
 from app.governance.models import GovernanceViolation
 
-
 DEFAULT_MESSAGE = (
     "Service component '{source.name}' must not directly depend on "
     "service component '{target.name}'. Direct service-to-service "
@@ -53,9 +52,7 @@ def check_arch_010(
     )
 
     if rule_type != "forbidden_dependency":
-        raise ValueError(
-            "ARCH-010 type must be 'forbidden_dependency'."
-        )
+        raise ValueError("ARCH-010 type must be 'forbidden_dependency'.")
 
     # ---------------------------------------------------------
     # Source / target configuration
@@ -82,14 +79,10 @@ def check_arch_010(
     )
 
     if not isinstance(source_tag, str):
-        raise ValueError(
-            "ARCH-010 source.tag must be a string."
-        )
+        raise ValueError("ARCH-010 source.tag must be a string.")
 
     if not isinstance(target_tag, str):
-        raise ValueError(
-            "ARCH-010 target.tag must be a string."
-        )
+        raise ValueError("ARCH-010 target.tag must be a string.")
 
     # ---------------------------------------------------------
     # Relationship configuration
@@ -106,9 +99,7 @@ def check_arch_010(
     )
 
     if relationship_type != "dependency":
-        raise ValueError(
-            "ARCH-010 relationship.type must be 'dependency'."
-        )
+        raise ValueError("ARCH-010 relationship.type must be 'dependency'.")
 
     # ---------------------------------------------------------
     # Message configuration
@@ -120,9 +111,7 @@ def check_arch_010(
     )
 
     if not isinstance(message_template, str):
-        raise ValueError(
-            "ARCH-010 message must be a string."
-        )
+        raise ValueError("ARCH-010 message must be a string.")
 
     violations: list[GovernanceViolation] = []
 
@@ -131,26 +120,17 @@ def check_arch_010(
     # ---------------------------------------------------------
 
     for relationship in architecture.relationships:
+        source = architecture.get_component(relationship.source_id)
 
-        source = architecture.get_component(
-            relationship.source_id
-        )
-
-        target = architecture.get_component(
-            relationship.target_id
-        )
+        target = architecture.get_component(relationship.target_id)
 
         if source is None or target is None:
             continue
 
-        if not source.has_tag(
-            source_tag
-        ):
+        if not source.has_tag(source_tag):
             continue
 
-        if not target.has_tag(
-            target_tag
-        ):
+        if not target.has_tag(target_tag):
             continue
 
         message = message_template.format(
@@ -163,15 +143,12 @@ def check_arch_010(
                 rule_id=rule_id,
                 name=rule_name,
                 severity=severity,
-
                 source_id=source.id,
                 source_name=source.name,
                 source_tags=source.tags,
-
                 target_id=target.id,
                 target_name=target.name,
                 target_tags=target.tags,
-
                 message=message,
             )
         )

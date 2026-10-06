@@ -4,15 +4,15 @@ The backend provides deterministic Architecture-as-Code governance validation fo
 
 The backend currently includes:
 
-* Structurizr DSL parsing
-* YAML-driven architecture governance rules
-* deterministic governance evaluation
-* `GovernanceReport v1.0`
-* JSON-based architecture validation
-* `.dsl` file upload validation
-* optional single-rule validation
-* FastAPI/OpenAPI documentation
-* automated pytest coverage
+- Structurizr DSL parsing
+- YAML-driven architecture governance rules
+- deterministic governance evaluation
+- `GovernanceReport v1.0`
+- JSON-based architecture validation
+- `.dsl` file upload validation
+- optional single-rule validation
+- FastAPI/OpenAPI documentation
+- automated pytest coverage
 
 ### Start the application
 
@@ -21,7 +21,6 @@ From the repository root:
 ```powershell
 .\start.ps1
 ```
-
 
 ### Starting the API
 
@@ -161,18 +160,12 @@ Example:
           "source": {
             "id": "api",
             "name": "API",
-            "tags": [
-              "api",
-              "api layer"
-            ]
+            "tags": ["api", "api layer"]
           },
           "target": {
             "id": "database",
             "name": "Database",
-            "tags": [
-              "database",
-              "persistence layer"
-            ]
+            "tags": ["database", "persistence layer"]
           },
           "message": "API component 'API' must not directly depend on database 'Database'. Database access must occur through an application or service layer."
         }
@@ -184,14 +177,14 @@ Example:
 
 The response contains:
 
-* `schema_version` — current governance-report contract version
-* `architecture_file` — name of the submitted architecture
-* `status` — overall `PASS` or `FAIL`
-* `compliant` — boolean compliance result
-* `generated_at` — UTC report generation timestamp
-* `summary` — aggregate rule and violation counts
-* `rule_results` — result for every evaluated governance rule
-* `violations` — deterministic violation details including source, target, severity, rule name and message
+- `schema_version` — current governance-report contract version
+- `architecture_file` — name of the submitted architecture
+- `status` — overall `PASS` or `FAIL`
+- `compliant` — boolean compliance result
+- `generated_at` — UTC report generation timestamp
+- `summary` — aggregate rule and violation counts
+- `rule_results` — result for every evaluated governance rule
+- `violations` — deterministic violation details including source, target, severity, rule name and message
 
 ### HTTP Status Codes
 
@@ -230,14 +223,14 @@ architecture/rules/
 
 The YAML files define rule metadata such as:
 
-* rule ID
-* rule name
-* severity
-* rule type
-* thresholds
-* governed tags
-* relationship configuration
-* violation message templates
+- rule ID
+- rule name
+- severity
+- rule type
+- thresholds
+- governed tags
+- relationship configuration
+- violation message templates
 
 The Python rule implementations contain the deterministic evaluation algorithms.
 

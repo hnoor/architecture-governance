@@ -4,6 +4,7 @@ from typing import Any
 from app.architecture.models import Architecture
 from app.governance.models import GovernanceViolation
 
+
 @dataclass
 class Violation:
     """
@@ -54,17 +55,9 @@ def check_arch_001(
         "HIGH",
     )
 
-    source_tag = (
-        config
-        .get("source", {})
-        .get("tag", "UI Layer")
-    )
+    source_tag = config.get("source", {}).get("tag", "UI Layer")
 
-    target_tag = (
-        config
-        .get("target", {})
-        .get("tag", "Database")
-    )
+    target_tag = config.get("target", {}).get("tag", "Database")
 
     message_template = config.get(
         "message",
@@ -74,18 +67,12 @@ def check_arch_001(
         ),
     )
 
-    
     violations: list[GovernanceViolation] = []
 
     for relationship in architecture.relationships:
+        source = architecture.get_component(relationship.source_id)
 
-        source = architecture.get_component(
-            relationship.source_id
-        )
-
-        target = architecture.get_component(
-            relationship.target_id
-        )
+        target = architecture.get_component(relationship.target_id)
 
         if source is None or target is None:
             continue
@@ -99,24 +86,21 @@ def check_arch_001(
             continue
 
         message = message_template.format(
-                source=source,
-                target=target,
-            )
-        
+            source=source,
+            target=target,
+        )
+
         violations.append(
             GovernanceViolation(
                 rule_id=rule_id,
                 name=name,
                 severity=severity,
-
                 source_id=source.id,
                 source_name=source.name,
                 source_tags=source.tags,
-
                 target_id=target.id,
                 target_name=target.name,
                 target_tags=target.tags,
-
                 message=message,
             )
         )

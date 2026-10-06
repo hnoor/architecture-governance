@@ -5,7 +5,6 @@ from app.governance.engine import GovernanceEngine
 from app.governance.rules.arch_005 import check_arch_005
 from helpers import assert_only_rule_failed
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
 
@@ -13,9 +12,7 @@ ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
 def test_workspace0_has_no_arch_005_violation():
     parser = StructurizrParser()
 
-    architecture = parser.parse_file(
-        ARCHITECTURE_DIR / "workspace0.dsl"
-    )
+    architecture = parser.parse_file(ARCHITECTURE_DIR / "workspace0.dsl")
 
     violations = check_arch_005(architecture)
 
@@ -25,9 +22,7 @@ def test_workspace0_has_no_arch_005_violation():
 def test_workspace5_has_arch_005_violation():
     parser = StructurizrParser()
 
-    architecture = parser.parse_file(
-        ARCHITECTURE_DIR / "workspace5.dsl"
-    )
+    architecture = parser.parse_file(ARCHITECTURE_DIR / "workspace5.dsl")
 
     violations = check_arch_005(architecture)
 
@@ -48,9 +43,7 @@ def test_workspace5_has_arch_005_violation():
 def test_workspace5_fails_only_arch_005():
     parser = StructurizrParser()
 
-    architecture = parser.parse_file(
-        ARCHITECTURE_DIR / "workspace5.dsl"
-    )
+    architecture = parser.parse_file(ARCHITECTURE_DIR / "workspace5.dsl")
 
     engine = GovernanceEngine()
 

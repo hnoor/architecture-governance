@@ -1,13 +1,13 @@
 import re
 from pathlib import Path
 
+from app.exceptions import ArchitectureParseError
+
 from .models import (
     Architecture,
     Component,
     Relationship,
 )
-
-from app.exceptions import ArchitectureParseError
 
 
 class StructurizrParser:
@@ -17,7 +17,7 @@ class StructurizrParser:
     """
 
     COMPONENT_PATTERN = re.compile(
-        r'''
+        r"""
         ^
         (?P<id>[A-Za-z_][A-Za-z0-9_-]*)
         \s*=\s*
@@ -32,23 +32,23 @@ class StructurizrParser:
         )
         \s+
         "(?P<name>[^"]+)"
-        ''',
+        """,
         re.VERBOSE,
     )
 
     TAGS_PATTERN = re.compile(
-        r'''
+        r"""
         ^\s*
         tags
         \s+
         (?P<tags>.+?)
         \s*$
-        ''',
+        """,
         re.VERBOSE,
     )
 
     RELATIONSHIP_PATTERN = re.compile(
-        r'''
+        r"""
         ^
         (?P<source>[A-Za-z_][A-Za-z0-9_-]*)
         \s*
@@ -57,7 +57,7 @@ class StructurizrParser:
         (?P<target>[A-Za-z_][A-Za-z0-9_-]*)
         (?P<properties>.*)
         $
-        ''',
+        """,
         re.VERBOSE,
     )
 
@@ -72,14 +72,10 @@ class StructurizrParser:
         path = Path(file_path)
 
         if not path.exists():
-            raise ArchitectureParseError(
-                f"Architecture file does not exist: {path}"
-            )
+            raise ArchitectureParseError(f"Architecture file does not exist: {path}")
 
         if not path.is_file():
-            raise ArchitectureParseError(
-                f"Architecture path is not a file: {path}"
-            )
+            raise ArchitectureParseError(f"Architecture path is not a file: {path}")
 
         try:
             content = path.read_text(encoding="utf-8")
@@ -97,16 +93,12 @@ class StructurizrParser:
         """Parse Structurizr DSL supplied directly as text."""
 
         if not isinstance(dsl, str):
-            raise ArchitectureParseError(
-                "Architecture DSL must be provided as text."
-            )
+            raise ArchitectureParseError("Architecture DSL must be provided as text.")
 
         content = dsl.strip()
 
         if not content:
-            raise ArchitectureParseError(
-                "Architecture DSL is empty."
-            )
+            raise ArchitectureParseError("Architecture DSL is empty.")
 
         lowered = content.lower()
 
@@ -116,14 +108,10 @@ class StructurizrParser:
             )
 
         if "model" not in lowered:
-            raise ArchitectureParseError(
-                "Structurizr DSL must contain a model block."
-            )
+            raise ArchitectureParseError("Structurizr DSL must contain a model block.")
 
         if content.count("{") != content.count("}"):
-            raise ArchitectureParseError(
-                "Structurizr DSL contains unbalanced braces."
-            )
+            raise ArchitectureParseError("Structurizr DSL contains unbalanced braces.")
 
         content = self._remove_comments(content)
 
@@ -173,9 +161,7 @@ class StructurizrParser:
                 tag_match = self.TAGS_PATTERN.match(line)
 
                 if tag_match:
-                    tag_values = self._extract_quoted_strings(
-                        tag_match.group("tags")
-                    )
+                    tag_values = self._extract_quoted_strings(tag_match.group("tags"))
 
                     if not tag_values:
                         raise ArchitectureParseError(
@@ -200,15 +186,10 @@ class StructurizrParser:
 
                 if architecture.get_component(component_id):
                     raise ArchitectureParseError(
-                        f"Duplicate component ID '{component_id}' "
-                        f"on line {line_number}"
+                        f"Duplicate component ID '{component_id}' on line {line_number}"
                     )
 
-                parent_id = (
-                    component_stack[-1]
-                    if component_stack
-                    else None
-                )
+                parent_id = component_stack[-1] if component_stack else None
 
                 component = Component(
                     id=component_id,
@@ -251,17 +232,9 @@ class StructurizrParser:
 
                 quoted_values = self._extract_quoted_strings(properties)
 
-                description = (
-                    quoted_values[0]
-                    if len(quoted_values) >= 1
-                    else None
-                )
+                description = quoted_values[0] if len(quoted_values) >= 1 else None
 
-                technology = (
-                    quoted_values[1]
-                    if len(quoted_values) >= 2
-                    else None
-                )
+                technology = quoted_values[1] if len(quoted_values) >= 2 else None
 
                 architecture.relationships.append(
                     Relationship(

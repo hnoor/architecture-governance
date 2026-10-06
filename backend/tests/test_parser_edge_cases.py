@@ -1,5 +1,4 @@
 import pytest
-
 from app.architecture.parser import StructurizrParser
 from app.exceptions import ArchitectureParseError
 
@@ -246,6 +245,7 @@ def test_parser_supports_lf_and_crlf(
     assert architecture.get_component("backend") is not None
     assert len(architecture.relationships) == 1
 
+
 def test_malformed_tags_are_rejected(
     parser: StructurizrParser,
 ):
@@ -263,7 +263,8 @@ def test_malformed_tags_are_rejected(
         ArchitectureParseError,
         match="Malformed tags declaration",
     ):
-        parser.parse_text(dsl)    
+        parser.parse_text(dsl)
+
 
 def test_duplicate_tags_are_deduplicated(
     parser: StructurizrParser,
@@ -280,13 +281,11 @@ def test_duplicate_tags_are_deduplicated(
 
     architecture = parser.parse_text(dsl)
 
-    api = architecture.get_component(
-        "api"
-    )
+    api = architecture.get_component("api")
 
     assert api is not None
 
     assert api.tags == [
         "api",
         "api layer",
-    ]        
+    ]

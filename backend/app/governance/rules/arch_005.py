@@ -3,7 +3,6 @@ from typing import Any
 from app.architecture.models import Architecture
 from app.governance.models import GovernanceViolation
 
-
 DEFAULT_MESSAGE = (
     "API component '{source.name}' must not directly depend on "
     "database '{target.name}'. Database access must occur through "
@@ -39,7 +38,7 @@ def check_arch_005(
         "name",
         "API to Database Dependency Prohibited",
     )
-    
+
     severity = config.get(
         "severity",
         "HIGH",
@@ -51,9 +50,7 @@ def check_arch_005(
     )
 
     if rule_type != "forbidden_dependency":
-        raise ValueError(
-            "ARCH-005 type must be 'forbidden_dependency'."
-        )
+        raise ValueError("ARCH-005 type must be 'forbidden_dependency'.")
 
     # ---------------------------------------------------------
     # Source / target configuration
@@ -80,14 +77,10 @@ def check_arch_005(
     )
 
     if not isinstance(source_tag, str):
-        raise ValueError(
-            "ARCH-005 source.tag must be a string."
-        )
+        raise ValueError("ARCH-005 source.tag must be a string.")
 
     if not isinstance(target_tag, str):
-        raise ValueError(
-            "ARCH-005 target.tag must be a string."
-        )
+        raise ValueError("ARCH-005 target.tag must be a string.")
 
     # ---------------------------------------------------------
     # Relationship configuration
@@ -104,9 +97,7 @@ def check_arch_005(
     )
 
     if relationship_type != "dependency":
-        raise ValueError(
-            "ARCH-005 relationship.type must be 'dependency'."
-        )
+        raise ValueError("ARCH-005 relationship.type must be 'dependency'.")
 
     # ---------------------------------------------------------
     # Message configuration
@@ -118,9 +109,7 @@ def check_arch_005(
     )
 
     if not isinstance(message_template, str):
-        raise ValueError(
-            "ARCH-005 message must be a string."
-        )
+        raise ValueError("ARCH-005 message must be a string.")
 
     violations: list[GovernanceViolation] = []
 
@@ -129,26 +118,17 @@ def check_arch_005(
     # ---------------------------------------------------------
 
     for relationship in architecture.relationships:
+        source = architecture.get_component(relationship.source_id)
 
-        source = architecture.get_component(
-            relationship.source_id
-        )
-
-        target = architecture.get_component(
-            relationship.target_id
-        )
+        target = architecture.get_component(relationship.target_id)
 
         if source is None or target is None:
             continue
 
-        if not source.has_tag(
-            source_tag
-        ):
+        if not source.has_tag(source_tag):
             continue
 
-        if not target.has_tag(
-            target_tag
-        ):
+        if not target.has_tag(target_tag):
             continue
 
         message = message_template.format(
@@ -161,15 +141,12 @@ def check_arch_005(
                 rule_id=rule_id,
                 name=name,
                 severity=severity,
-
                 source_id=source.id,
                 source_name=source.name,
                 source_tags=source.tags,
-
                 target_id=target.id,
                 target_name=target.name,
                 target_tags=target.tags,
-
                 message=message,
             )
         )

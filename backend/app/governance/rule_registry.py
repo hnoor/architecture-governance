@@ -1,11 +1,10 @@
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any, Callable  # noqa: UP035
 
 from app.architecture.models import Architecture
 from app.governance.models import GovernanceViolation
 from app.governance.rule_definition import RuleDefinition
 from app.governance.rule_loader import load_rule_definitions
-
 from app.governance.rules.arch_001 import check_arch_001
 from app.governance.rules.arch_002 import check_arch_002
 from app.governance.rules.arch_003 import check_arch_003
@@ -16,7 +15,6 @@ from app.governance.rules.arch_007 import check_arch_007
 from app.governance.rules.arch_008 import check_arch_008
 from app.governance.rules.arch_009 import check_arch_009
 from app.governance.rules.arch_010 import check_arch_010
-
 
 RuleCheck = Callable[
     [
@@ -81,16 +79,10 @@ def build_rule_registry() -> tuple[GovernanceRule, ...]:
     registry = []
 
     for definition in definitions:
-
-        implementation = RULE_IMPLEMENTATIONS.get(
-            definition.id
-        )
+        implementation = RULE_IMPLEMENTATIONS.get(definition.id)
 
         if implementation is None:
-            raise RuntimeError(
-                f"No implementation registered for "
-                f"{definition.id}"
-            )
+            raise RuntimeError(f"No implementation registered for {definition.id}")
 
         registry.append(
             GovernanceRule(
@@ -99,9 +91,7 @@ def build_rule_registry() -> tuple[GovernanceRule, ...]:
             )
         )
 
-    return tuple(
-        registry
-    )
+    return tuple(registry)
 
 
 RULE_REGISTRY = build_rule_registry()

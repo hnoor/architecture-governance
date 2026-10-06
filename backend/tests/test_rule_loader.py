@@ -12,10 +12,7 @@ def test_loads_ten_rule_definitions():
 def test_loaded_rule_ids_are_ordered():
     rules = load_rule_definitions()
 
-    assert [
-        rule.id
-        for rule in rules
-    ] == [
+    assert [rule.id for rule in rules] == [
         "ARCH-001",
         "ARCH-002",
         "ARCH-003",
@@ -32,11 +29,7 @@ def test_loaded_rule_ids_are_ordered():
 def test_arch_003_threshold_loaded_from_yaml():
     rules = load_rule_definitions()
 
-    arch_003 = next(
-        rule
-        for rule in rules
-        if rule.id == "ARCH-003"
-    )
+    arch_003 = next(rule for rule in rules if rule.id == "ARCH-003")
 
     config = arch_003.configuration()
 
@@ -46,17 +39,8 @@ def test_arch_003_threshold_loaded_from_yaml():
 def test_arch_009_threshold_loaded_from_yaml():
     rules = load_rule_definitions()
 
-    arch_009 = next(
-        rule
-        for rule in rules
-        if rule.id == "ARCH-009"
-    )
+    arch_009 = next(rule for rule in rules if rule.id == "ARCH-009")
 
     config = arch_009.configuration()
 
-    assert (
-        config["threshold"][
-            "max_service_dependents"
-        ]
-        == 1
-    )
+    assert config["threshold"]["max_service_dependents"] == 1

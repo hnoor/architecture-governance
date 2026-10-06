@@ -8,11 +8,7 @@ def assert_only_rule_failed(report, expected_rule_id: str) -> None:
     are added to the governance engine.
     """
 
-    failed_rules = [
-        rule
-        for rule in report.rule_results
-        if rule.status == "FAIL"
-    ]
+    failed_rules = [rule for rule in report.rule_results if rule.status == "FAIL"]
 
     assert report.status == "FAIL"
     assert report.compliant is False
@@ -38,24 +34,18 @@ def assert_only_rule_failed(report, expected_rule_id: str) -> None:
     unexpected_failures = [
         rule.rule_id
         for rule in report.rule_results
-        if rule.rule_id != expected_rule_id
-        and rule.status != "PASS"
+        if rule.rule_id != expected_rule_id and rule.status != "PASS"
     ]
 
-    assert unexpected_failures == [], (
-        f"Unexpected rule failures: {unexpected_failures}"
-    )
+    assert unexpected_failures == [], f"Unexpected rule failures: {unexpected_failures}"
+
 
 def assert_all_rules_passed(report) -> None:
     """
     Assert that every evaluated governance rule passed.
     """
 
-    failed_rules = [
-        rule
-        for rule in report.rule_results
-        if rule.status != "PASS"
-    ]
+    failed_rules = [rule for rule in report.rule_results if rule.status != "PASS"]
 
     assert report.status == "PASS"
     assert report.compliant is True

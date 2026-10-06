@@ -1,7 +1,4 @@
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
 import logging
-import sys
 
 from app.api.governance import router as governance_router
 from app.exceptions import (
@@ -10,8 +7,10 @@ from app.exceptions import (
     RuleConfigurationError,
     UnknownGovernanceRuleError,
 )
-
 from app.logging_config import configure_logging
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
 logger = logging.getLogger(__name__)
 
 configure_logging()
@@ -125,9 +124,7 @@ async def governance_validation_error_handler(
     )
 
 
-app.include_router(
-    governance_router
-)
+app.include_router(governance_router)
 
 
 @app.get("/health")

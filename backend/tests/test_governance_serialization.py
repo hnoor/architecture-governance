@@ -4,20 +4,15 @@ from pathlib import Path
 from app.architecture.parser import StructurizrParser
 from app.governance.engine import GovernanceEngine
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-ARCHITECTURE_DIR = (
-    PROJECT_ROOT / "architecture"
-)
+ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
 
 
 def test_compliant_report_serializes_to_dict():
     parser = StructurizrParser()
 
-    architecture = parser.parse_file(
-        ARCHITECTURE_DIR / "workspace0.dsl"
-    )
+    architecture = parser.parse_file(ARCHITECTURE_DIR / "workspace0.dsl")
 
     engine = GovernanceEngine()
 
@@ -45,9 +40,7 @@ def test_compliant_report_serializes_to_dict():
 def test_failed_report_serializes_violation():
     parser = StructurizrParser()
 
-    architecture = parser.parse_file(
-        ARCHITECTURE_DIR / "workspace5.dsl"
-    )
+    architecture = parser.parse_file(ARCHITECTURE_DIR / "workspace5.dsl")
 
     engine = GovernanceEngine()
 
@@ -65,9 +58,7 @@ def test_failed_report_serializes_violation():
     assert data["summary"]["violation_count"] >= 1
 
     arch_005 = next(
-        result
-        for result in data["rule_results"]
-        if result["rule_id"] == "ARCH-005"
+        result for result in data["rule_results"] if result["rule_id"] == "ARCH-005"
     )
 
     assert arch_005["status"] == "FAIL"
@@ -83,12 +74,11 @@ def test_failed_report_serializes_violation():
 
     assert violation["message"]
 
+
 def test_report_serializes_to_valid_json():
     parser = StructurizrParser()
 
-    architecture = parser.parse_file(
-        ARCHITECTURE_DIR / "workspace1.dsl"
-    )
+    architecture = parser.parse_file(ARCHITECTURE_DIR / "workspace1.dsl")
 
     engine = GovernanceEngine()
 
@@ -110,12 +100,11 @@ def test_report_serializes_to_valid_json():
         list,
     )
 
+
 def test_governance_report_contains_required_fields():
     parser = StructurizrParser()
 
-    architecture = parser.parse_file(
-        ARCHITECTURE_DIR / "workspace0.dsl"
-    )
+    architecture = parser.parse_file(ARCHITECTURE_DIR / "workspace0.dsl")
 
     engine = GovernanceEngine()
 
@@ -138,12 +127,11 @@ def test_governance_report_contains_required_fields():
 
     assert required_fields == set(data.keys())
 
+
 def test_governance_summary_is_consistent():
     parser = StructurizrParser()
 
-    architecture = parser.parse_file(
-        ARCHITECTURE_DIR / "workspace5.dsl"
-    )
+    architecture = parser.parse_file(ARCHITECTURE_DIR / "workspace5.dsl")
 
     engine = GovernanceEngine()
 
@@ -155,13 +143,7 @@ def test_governance_summary_is_consistent():
     summary = report.to_dict()["summary"]
 
     assert (
-        summary["rules_passed"]
-        + summary["rules_failed"]
-        == summary["rules_evaluated"]
+        summary["rules_passed"] + summary["rules_failed"] == summary["rules_evaluated"]
     )
 
-    assert (
-        summary["violation_count"]
-        == report.violation_count
-    )
-    
+    assert summary["violation_count"] == report.violation_count

@@ -1,7 +1,6 @@
+import json
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-import json
-
 
 GOVERNANCE_SCHEMA_VERSION = "1.0"
 
@@ -51,9 +50,7 @@ class RuleResult:
     rule_id: str
     status: str
     severity: str
-    violations: list[GovernanceViolation] = field(
-        default_factory=list
-    )
+    violations: list[GovernanceViolation] = field(default_factory=list)
 
     @property
     def passed(self) -> bool:
@@ -73,10 +70,7 @@ class RuleResult:
             "status": self.status,
             "severity": self.severity,
             "violation_count": self.violation_count,
-            "violations": [
-                violation.to_dict()
-                for violation in self.violations
-            ],
+            "violations": [violation.to_dict() for violation in self.violations],
         }
 
 
@@ -89,14 +83,10 @@ class GovernanceReport:
     rules_passed: int
     rules_failed: int
 
-    rule_results: list[RuleResult] = field(
-        default_factory=list
-    )
+    rule_results: list[RuleResult] = field(default_factory=list)
 
     generated_at: str = field(
-        default_factory=lambda: datetime.now(
-            timezone.utc
-        ).isoformat()
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
 
     schema_version: str = GOVERNANCE_SCHEMA_VERSION
@@ -110,9 +100,7 @@ class GovernanceReport:
         violations = []
 
         for rule_result in self.rule_results:
-            violations.extend(
-                rule_result.violations
-            )
+            violations.extend(rule_result.violations)
 
         return violations
 
@@ -132,17 +120,14 @@ class GovernanceReport:
             "status": self.status,
             "compliant": self.compliant,
             "generated_at": self.generated_at,
-
             "summary": {
                 "rules_evaluated": self.rules_evaluated,
                 "rules_passed": self.rules_passed,
                 "rules_failed": self.rules_failed,
                 "violation_count": self.violation_count,
             },
-
             "rule_results": [
-                rule_result.to_dict()
-                for rule_result in self.rule_results
+                rule_result.to_dict() for rule_result in self.rule_results
             ],
         }
 

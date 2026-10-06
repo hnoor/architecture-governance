@@ -3,7 +3,6 @@ from typing import Any
 from app.architecture.models import Architecture
 from app.governance.models import GovernanceViolation
 
-
 DEFAULT_LAYERS = [
     {"name": "UI Layer", "level": 1},
     {"name": "API Layer", "level": 2},
@@ -48,14 +47,10 @@ def build_layer_order(
         level = layer.get("level")
 
         if not isinstance(name, str):
-            raise ValueError(
-                "ARCH-004 layer name must be a string."
-            )
+            raise ValueError("ARCH-004 layer name must be a string.")
 
         if not isinstance(level, int):
-            raise ValueError(
-                f"ARCH-004 layer '{name}' must have an integer level."
-            )
+            raise ValueError(f"ARCH-004 layer '{name}' must have an integer level.")
 
         layer_order[name.strip().lower()] = level
 
@@ -124,9 +119,7 @@ def check_arch_004(
     )
 
     if rule_type != "layering_constraint":
-        raise ValueError(
-            "ARCH-004 type must be 'layering_constraint'."
-        )
+        raise ValueError("ARCH-004 type must be 'layering_constraint'.")
 
     # ---------------------------------------------------------
     # Layer configuration
@@ -138,13 +131,9 @@ def check_arch_004(
     )
 
     if not isinstance(layers, list):
-        raise ValueError(
-            "ARCH-004 'layers' must be a list."
-        )
+        raise ValueError("ARCH-004 'layers' must be a list.")
 
-    layer_order = build_layer_order(
-        layers
-    )
+    layer_order = build_layer_order(layers)
 
     # ---------------------------------------------------------
     # Constraint configuration
@@ -186,14 +175,9 @@ def check_arch_004(
     # ---------------------------------------------------------
 
     for relationship in architecture.relationships:
+        source = architecture.get_component(relationship.source_id)
 
-        source = architecture.get_component(
-            relationship.source_id
-        )
-
-        target = architecture.get_component(
-            relationship.target_id
-        )
+        target = architecture.get_component(relationship.target_id)
 
         if source is None or target is None:
             continue
@@ -236,9 +220,8 @@ def check_arch_004(
                 is_violation = True
 
         # Upward dependency.
-        elif target_level < source_level:
-            if prohibit_upward_dependencies:
-                is_violation = True
+        elif target_level < source_level and prohibit_upward_dependencies:
+            is_violation = True
 
         if not is_violation:
             continue
@@ -255,15 +238,12 @@ def check_arch_004(
                 rule_id=rule_id,
                 name=name,
                 severity=severity,
-
                 source_id=source.id,
                 source_name=source.name,
                 source_tags=source.tags,
-
                 target_id=target.id,
                 target_name=target.name,
                 target_tags=target.tags,
-
                 message=message,
             )
         )

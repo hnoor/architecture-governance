@@ -3,7 +3,6 @@ from typing import Any
 from app.architecture.models import Architecture
 from app.governance.models import GovernanceViolation
 
-
 DEFAULT_MESSAGE = (
     "External component '{source.name}' must not directly depend on "
     "internal component '{target.name}'. External access must enter "
@@ -52,9 +51,7 @@ def check_arch_007(
     )
 
     if rule_type != "external_boundary":
-        raise ValueError(
-            "ARCH-007 type must be 'external_boundary'."
-        )
+        raise ValueError("ARCH-007 type must be 'external_boundary'.")
 
     # ---------------------------------------------------------
     # Source configuration
@@ -71,9 +68,7 @@ def check_arch_007(
     )
 
     if not isinstance(source_tag, str):
-        raise ValueError(
-            "ARCH-007 source.tag must be a string."
-        )
+        raise ValueError("ARCH-007 source.tag must be a string.")
 
     # ---------------------------------------------------------
     # Allowed target configuration
@@ -90,9 +85,7 @@ def check_arch_007(
     )
 
     if not isinstance(allowed_target_tag, str):
-        raise ValueError(
-            "ARCH-007 allowed_target.tag must be a string."
-        )
+        raise ValueError("ARCH-007 allowed_target.tag must be a string.")
 
     # ---------------------------------------------------------
     # Relationship configuration
@@ -109,9 +102,7 @@ def check_arch_007(
     )
 
     if relationship_type != "dependency":
-        raise ValueError(
-            "ARCH-007 relationship.type must be 'dependency'."
-        )
+        raise ValueError("ARCH-007 relationship.type must be 'dependency'.")
 
     # ---------------------------------------------------------
     # Message configuration
@@ -123,9 +114,7 @@ def check_arch_007(
     )
 
     if not isinstance(message_template, str):
-        raise ValueError(
-            "ARCH-007 message must be a string."
-        )
+        raise ValueError("ARCH-007 message must be a string.")
 
     violations: list[GovernanceViolation] = []
 
@@ -134,28 +123,19 @@ def check_arch_007(
     # ---------------------------------------------------------
 
     for relationship in architecture.relationships:
+        source = architecture.get_component(relationship.source_id)
 
-        source = architecture.get_component(
-            relationship.source_id
-        )
-
-        target = architecture.get_component(
-            relationship.target_id
-        )
+        target = architecture.get_component(relationship.target_id)
 
         if source is None or target is None:
             continue
 
         # Rule applies only to configured external sources.
-        if not source.has_tag(
-            source_tag
-        ):
+        if not source.has_tag(source_tag):
             continue
 
         # External -> configured API boundary is permitted.
-        if target.has_tag(
-            allowed_target_tag
-        ):
+        if target.has_tag(allowed_target_tag):
             continue
 
         message = message_template.format(
@@ -168,15 +148,12 @@ def check_arch_007(
                 rule_id=rule_id,
                 name=rule_name,
                 severity=severity,
-
                 source_id=source.id,
                 source_name=source.name,
                 source_tags=source.tags,
-
                 target_id=target.id,
                 target_name=target.name,
                 target_tags=target.tags,
-
                 message=message,
             )
         )

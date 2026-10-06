@@ -1,10 +1,7 @@
-from http import client
-
+import pytest
 from app.api.schemas import (
     GovernanceReportResponse,
 )
-from app.api.schemas import GovernanceReportResponse
-import pytest
 from pydantic import ValidationError
 
 
@@ -24,15 +21,11 @@ def test_governance_report_response_accepts_valid_report():
         "rule_results": [],
     }
 
-    response = GovernanceReportResponse(
-        **data
-    )
+    response = GovernanceReportResponse(**data)
 
     assert response.schema_version == "1.0"
     assert response.status == "PASS"
     assert response.compliant is True
-
-
 
 
 def test_governance_report_rejects_invalid_status():
@@ -51,12 +44,9 @@ def test_governance_report_rejects_invalid_status():
         "rule_results": [],
     }
 
-    with pytest.raises(
-        ValidationError
-    ):
-        GovernanceReportResponse(
-            **data
-        )
+    with pytest.raises(ValidationError):
+        GovernanceReportResponse(**data)
+
 
 def test_governance_report_rejects_unknown_schema_version():
     data = {
@@ -74,10 +64,5 @@ def test_governance_report_rejects_unknown_schema_version():
         "rule_results": [],
     }
 
-    with pytest.raises(
-        ValidationError
-    ):
-        GovernanceReportResponse(
-            **data
-        )
-
+    with pytest.raises(ValidationError):
+        GovernanceReportResponse(**data)

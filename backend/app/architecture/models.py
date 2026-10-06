@@ -24,10 +24,7 @@ class Component:
 
         normalised_tag = tag.strip().lower()
 
-        return normalised_tag in {
-            existing_tag.lower()
-            for existing_tag in self.tags
-        }
+        return normalised_tag in {existing_tag.lower() for existing_tag in self.tags}
 
 
 @dataclass
@@ -52,10 +49,7 @@ class Architecture:
     components: list[Component] = field(default_factory=list)
     relationships: list[Relationship] = field(default_factory=list)
 
-    def get_component(
-        self,
-        component_id: str
-    ) -> Optional[Component]:
+    def get_component(self, component_id: str) -> Optional[Component]:
         """
         Find a component by its Structurizr ID.
         """
@@ -66,10 +60,7 @@ class Architecture:
 
         return None
 
-    def get_relationships_from(
-        self,
-        component_id: str
-    ) -> list[Relationship]:
+    def get_relationships_from(self, component_id: str) -> list[Relationship]:
         """
         Return all outgoing relationships from a component.
         """

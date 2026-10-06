@@ -12,13 +12,9 @@ class RuleDefinition(BaseModel):
     threshold, layers, etc. is allowed as additional data.
     """
 
-    model_config = ConfigDict(
-        extra="allow"
-    )
+    model_config = ConfigDict(extra="allow")
 
-    id: str = Field(
-        pattern=r"^ARCH-\d{3}$"
-    )
+    id: str = Field(pattern=r"^ARCH-\d{3}$")
 
     name: str
 
