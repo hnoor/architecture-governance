@@ -15,7 +15,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -35,3 +35,16 @@ jobs:
           python -m pytest -v
           --cov=backend/app
           --cov-report=term-missing
+
+      - name: Validate architecture without an API server
+        env:
+          PYTHONPATH: backend
+        run: python -m app.cli validate architecture/workspace0.dsl --output governance-report.json
+
+      - name: Upload governance report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: governance-report
+          path: governance-report.json
+          if-no-files-found: ignore

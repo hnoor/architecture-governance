@@ -14,6 +14,31 @@ The backend currently includes:
 - FastAPI/OpenAPI documentation
 - automated pytest coverage
 
+### Governance CLI
+
+The CLI and both API endpoints share the same parser, governance engine, and
+`GovernanceReport v1.0` serialization. No API server is needed.
+
+From the repository root in PowerShell:
+
+```powershell
+$env:PYTHONPATH = "backend"
+python -m app.cli validate architecture/workspace0.dsl
+python -m app.cli validate architecture/workspace5.dsl --rule-id ARCH-005 --output governance-report.json
+```
+
+On Linux/macOS:
+
+```sh
+PYTHONPATH=backend python -m app.cli validate architecture/workspace0.dsl --output governance-report.json
+```
+
+JSON goes to stdout unless `--output` is supplied. Reports identify the input by
+its filename, matching file uploads; generation timestamps reflect each run.
+Exit codes are `0` for PASS, `1` for governance FAIL, and `2` for invalid input,
+unknown rules, or execution errors. Errors go to stderr. Output directories must
+already exist. GitHub Actions runs the CLI directly and uploads its report.
+
 ### Start the application
 
 From the repository root:
