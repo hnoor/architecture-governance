@@ -35,6 +35,8 @@ def main(argv: list[str] | None = None) -> int:
         report = validate_dsl(dsl, args.architecture.name, rule_id=args.rule_id)
         payload = report.to_json() + "\n"
         if args.output:
+            # Create missing parent directories before writing the report.
+            args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(payload, encoding="utf-8")
         else:
             sys.stdout.write(payload)

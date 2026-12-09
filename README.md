@@ -33,11 +33,9 @@ On Linux/macOS:
 PYTHONPATH=backend python -m app.cli validate architecture/workspace0.dsl --output governance-report.json
 ```
 
-JSON goes to stdout unless `--output` is supplied. Reports identify the input by
-its filename, matching file uploads; generation timestamps reflect each run.
+JSON goes to stdout unless `--output` is supplied. Reports identify the input by its filename, matching file uploads; generation timestamps reflect each run.
 Exit codes are `0` for PASS, `1` for governance FAIL, and `2` for invalid input,
-unknown rules, or execution errors. Errors go to stderr. Output directories must
-already exist. GitHub Actions runs the CLI directly and uploads its report.
+unknown rules, or execution errors. Errors go to stderr. Missing parent directories are created automatically when --output is supplied. GitHub Actions runs the CLI directly and uploads its report. GitHub Actions runs the CLI directly and uploads its report.
 
 ### Start the application
 
