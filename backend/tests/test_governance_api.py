@@ -1,12 +1,12 @@
 from pathlib import Path
 
 import pytest
+from backend.app.api.schemas import GovernanceReportResponse
+from fastapi.testclient import TestClient
+
 from app.api.governance import validate_dsl_structure
 from app.exceptions import ArchitectureParseError
 from app.main import app
-from fastapi.testclient import TestClient
-
-from backend.app.api.schemas import GovernanceReportResponse
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
@@ -14,10 +14,12 @@ ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
 client = TestClient(app)
 
 
+# Read the named DSL fixture as UTF-8 for use in API requests.
 def read_workspace(filename: str) -> str:
     return (ARCHITECTURE_DIR / filename).read_text(encoding="utf-8")
 
 
+# The health endpoint must respond successfully with an OK status.
 def test_health_endpoint():
     response = client.get("/health")
 
@@ -28,6 +30,7 @@ def test_health_endpoint():
     }
 
 
+# Verify that validating workspace 0 returns a PASS report.
 def test_validate_workspace0_returns_pass_report():
     response = client.post(
         "/api/governance/validate",
@@ -55,6 +58,7 @@ def test_validate_workspace0_returns_pass_report():
     assert len(data["rule_results"]) == 10
 
 
+# Verify that validating workspace 5 returns a FAIL report.
 def test_validate_workspace5_returns_fail_report():
     response = client.post(
         "/api/governance/validate",
@@ -88,6 +92,7 @@ def test_validate_workspace5_returns_fail_report():
     assert failed_rule["violation_count"] == 1
 
 
+# Verify that validating workspace 5 includes the offending endpoints.
 def test_validate_workspace5_contains_violation_details():
     response = client.post(
         "/api/governance/validate",
@@ -116,6 +121,7 @@ def test_validate_workspace5_contains_violation_details():
     assert violation["message"]
 
 
+# Verify that the validation endpoint rejects missing DSL.
 def test_validate_rejects_missing_dsl():
     response = client.post(
         "/api/governance/validate",
@@ -127,6 +133,7 @@ def test_validate_rejects_missing_dsl():
     assert response.status_code == 422
 
 
+# Verify that the validation endpoint rejects empty DSL.
 def test_validate_rejects_empty_dsl():
     response = client.post(
         "/api/governance/validate",
@@ -139,6 +146,7 @@ def test_validate_rejects_empty_dsl():
     assert response.status_code == 422
 
 
+# Verify that the validation endpoint rejects invalid DSL.
 def test_validate_rejects_invalid_dsl():
     response = client.post(
         "/api/governance/validate",
@@ -155,6 +163,7 @@ def test_validate_rejects_invalid_dsl():
     assert "detail" in data
 
 
+# Verify that the validation endpoint rejects DSL without a workspace declaration.
 def test_validate_rejects_dsl_without_workspace():
     response = client.post(
         "/api/governance/validate",
@@ -167,6 +176,7 @@ def test_validate_rejects_dsl_without_workspace():
     assert response.status_code == 400
 
 
+# Verify that the validation endpoint rejects unbalanced braces.
 def test_validate_rejects_unbalanced_braces():
     response = client.post(
         "/api/governance/validate",
@@ -179,6 +189,7 @@ def test_validate_rejects_unbalanced_braces():
     assert response.status_code == 400
 
 
+# Verify that the validation endpoint rejects a workspace without a model.
 def test_validate_rejects_workspace_without_model():
     response = client.post(
         "/api/governance/validate",
@@ -191,6 +202,7 @@ def test_validate_rejects_workspace_without_model():
     assert response.status_code == 400
 
 
+# Verify that the DSL structure validator rejects invalid input.
 def test_dsl_structure_validator_rejects_invalid_input():
     with pytest.raises(
         ArchitectureParseError,
@@ -199,6 +211,7 @@ def test_dsl_structure_validator_rejects_invalid_input():
         validate_dsl_structure("this is definitely not valid structurizr dsl")
 
 
+# Verify that the DSL structure validator accepts a valid workspace.
 def test_dsl_structure_validator_accepts_valid_workspace():
     validate_dsl_structure(
         """
@@ -210,6 +223,7 @@ def test_dsl_structure_validator_accepts_valid_workspace():
     )
 
 
+# Verify that uploading workspace 0 returns a PASS report.
 def test_validate_uploaded_workspace0_returns_pass_report():
     workspace_path = ARCHITECTURE_DIR / "workspace0.dsl"
 
@@ -234,6 +248,7 @@ def test_validate_uploaded_workspace0_returns_pass_report():
     assert data["summary"]["rules_failed"] == 0
 
 
+# Verify that uploading workspace 5 returns a FAIL report.
 def test_validate_uploaded_workspace5_returns_fail_report():
     workspace_path = ARCHITECTURE_DIR / "workspace5.dsl"
 
@@ -264,6 +279,7 @@ def test_validate_uploaded_workspace5_returns_fail_report():
     assert failed_rules[0]["rule_id"] == "ARCH-005"
 
 
+# Verify that the upload endpoint rejects a file without the .dsl extension.
 def test_validate_file_rejects_non_dsl_file():
     response = client.post(
         "/api/governance/validate-file",
@@ -279,6 +295,7 @@ def test_validate_file_rejects_non_dsl_file():
     assert response.status_code == 400
 
 
+# Validate the endpoint payload against the public report schema.
 def test_validate_response_matches_governance_report_schema():
     response = client.post(
         "/api/governance/validate",
@@ -298,6 +315,7 @@ def test_validate_response_matches_governance_report_schema():
     assert validated.summary.rules_evaluated == 10
 
 
+# Selecting a passing rule should return only its result.
 def test_validate_specific_rule_that_passes():
     response = client.post(
         "/api/governance/validate?rule_id=ARCH-001",
@@ -320,6 +338,7 @@ def test_validate_specific_rule_that_passes():
     assert data["rule_results"][0]["rule_id"] == "ARCH-001"
 
 
+# Selecting ARCH-005 should report the targeted violation without running unrelated checks.
 def test_validate_specific_rule_arch_005():
     response = client.post(
         "/api/governance/validate?rule_id=ARCH-005",
@@ -344,6 +363,7 @@ def test_validate_specific_rule_arch_005():
     assert data["rule_results"][0]["rule_id"] == "ARCH-005"
 
 
+# Verify that the validation endpoint rejects an unknown rule ID.
 def test_validate_rejects_unknown_rule():
     response = client.post(
         "/api/governance/validate?rule_id=ARCH-999",
@@ -358,6 +378,7 @@ def test_validate_rejects_unknown_rule():
     assert "Unknown or disabled governance rule" in response.json()["detail"]
 
 
+# Verify that validation without a rule ID runs all rules.
 def test_validate_without_rule_id_runs_all_rules():
     response = client.post(
         "/api/governance/validate",
@@ -374,6 +395,7 @@ def test_validate_without_rule_id_runs_all_rules():
     assert data["summary"]["rules_evaluated"] == 10
 
 
+# Verify that an unknown rule produces a distinct API error type.
 def test_unknown_rule_returns_explicit_error_type():
     response = client.post(
         "/api/governance/validate?rule_id=ARCH-999",
@@ -390,6 +412,7 @@ def test_unknown_rule_returns_explicit_error_type():
     assert data["error_type"] == "unknown_governance_rule"
 
 
+# Verify that invalid DSL produces a parse-specific API error.
 def test_invalid_dsl_returns_parse_error_type():
     response = client.post(
         "/api/governance/validate",
@@ -406,6 +429,7 @@ def test_invalid_dsl_returns_parse_error_type():
     assert data["error_type"] == "architecture_parse_error"
 
 
+# Verify that the upload endpoint rejects invalid UTF-8.
 def test_validate_file_rejects_invalid_utf8():
     response = client.post(
         "/api/governance/validate-file",
@@ -427,6 +451,7 @@ def test_validate_file_rejects_invalid_utf8():
     assert "UTF-8" in data["detail"]
 
 
+# Verify that the upload endpoint rejects empty DSL.
 def test_validate_file_rejects_empty_dsl():
     response = client.post(
         "/api/governance/validate-file",

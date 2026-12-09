@@ -9,6 +9,7 @@ DEFAULT_MESSAGE = (
 )
 
 
+# Inspect the architecture and return findings for orphan components in the configured scope.
 def check_arch_006(
     architecture: Architecture,
     config: dict[str, Any] | None = None,
@@ -25,9 +26,6 @@ def check_arch_006(
 
     config = config or {}
 
-    # ---------------------------------------------------------
-    # Rule metadata
-    # ---------------------------------------------------------
 
     rule_id = config.get(
         "id",
@@ -52,9 +50,6 @@ def check_arch_006(
     if rule_type != "orphan_component":
         raise ValueError("ARCH-006 type must be 'orphan_component'.")
 
-    # ---------------------------------------------------------
-    # Scope configuration
-    # ---------------------------------------------------------
 
     scope = config.get(
         "scope",
@@ -72,9 +67,6 @@ def check_arch_006(
     ):
         raise ValueError("ARCH-006 scope.leaf_elements_only must be a boolean.")
 
-    # ---------------------------------------------------------
-    # Relationship configuration
-    # ---------------------------------------------------------
 
     relationship_config = config.get(
         "relationship",
@@ -89,9 +81,6 @@ def check_arch_006(
     if relationship_type != "dependency":
         raise ValueError("ARCH-006 relationship.type must be 'dependency'.")
 
-    # ---------------------------------------------------------
-    # Condition configuration
-    # ---------------------------------------------------------
 
     condition = config.get(
         "condition",
@@ -114,9 +103,6 @@ def check_arch_006(
     if not isinstance(expected_outgoing, int):
         raise ValueError("ARCH-006 condition.outgoing_dependencies must be an integer.")
 
-    # ---------------------------------------------------------
-    # Message configuration
-    # ---------------------------------------------------------
 
     message_template = config.get(
         "message",
@@ -126,9 +112,6 @@ def check_arch_006(
     if not isinstance(message_template, str):
         raise ValueError("ARCH-006 message must be a string.")
 
-    # ---------------------------------------------------------
-    # Count incoming and outgoing dependencies
-    # ---------------------------------------------------------
 
     incoming_counts: dict[str, int] = {
         component.id: 0 for component in architecture.components
@@ -144,6 +127,7 @@ def check_arch_006(
         if component.parent_id is not None
     }
 
+    # Count incident dependencies for the components being evaluated.
     for relationship in architecture.relationships:
         if relationship.source_id in outgoing_counts:
             outgoing_counts[relationship.source_id] += 1
@@ -153,10 +137,8 @@ def check_arch_006(
 
     violations: list[GovernanceViolation] = []
 
-    # ---------------------------------------------------------
-    # Evaluate components
-    # ---------------------------------------------------------
 
+    # Find in-scope components whose dependency count qualifies them as orphans.
     for component in architecture.components:
         if leaf_elements_only and component.id in parent_ids:
             continue
@@ -168,7 +150,6 @@ def check_arch_006(
         if incoming != expected_incoming or outgoing != expected_outgoing:
             continue
 
-        # create violation...
 
         message = message_template.format(
             source=component,
@@ -182,10 +163,6 @@ def check_arch_006(
                 source_id=component.id,
                 source_name=component.name,
                 source_tags=component.tags,
-                # ARCH-006 is a component-level rule.
-                # The current GovernanceViolation model requires
-                # target fields, so the orphan component is used
-                # as both source and target.
                 target_id=component.id,
                 target_name=component.name,
                 target_tags=component.tags,

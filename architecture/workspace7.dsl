@@ -28,13 +28,10 @@ workspace "ARCH-007 violation" "Architecture scenario containing an external bou
         tags "external"
       }
 
-      # Valid baseline dependencies
       frontend -> api "Calls" "HTTPS"
       api -> backend "Uses"
       backend -> database "Uses"
 
-      # Intentional ARCH-007 violation:
-      # External component bypasses the API boundary.
       external_partner -> backend "Calls" "HTTPS"
     }
 

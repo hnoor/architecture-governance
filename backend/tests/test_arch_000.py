@@ -1,14 +1,16 @@
 from pathlib import Path
 
+from helpers import assert_all_rules_passed
+
 from app.architecture.parser import StructurizrParser
 from app.governance.engine import GovernanceEngine
 from app.governance.rule_registry import RULE_REGISTRY
-from helpers import assert_all_rules_passed
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
 
 
+# Verify that workspace 0 evaluates all enabled rules.
 def test_workspace0_evaluates_all_enabled_rules():
     parser = StructurizrParser()
 
@@ -26,6 +28,7 @@ def test_workspace0_evaluates_all_enabled_rules():
     assert report.rules_evaluated == len(enabled_rules)
 
 
+# Verify that workspace 0 passes all governance rules.
 def test_workspace0_passes_all_governance_rules():
     """
     workspace0.dsl is the compliant reference architecture.

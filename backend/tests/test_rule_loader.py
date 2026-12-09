@@ -3,12 +3,14 @@ from app.governance.rule_loader import (
 )
 
 
+# Loading the rule directory should yield all ten configured definitions.
 def test_loads_ten_rule_definitions():
     rules = load_rule_definitions()
 
     assert len(rules) == 10
 
 
+# Verify that loaded rule IDs are ordered.
 def test_loaded_rule_ids_are_ordered():
     rules = load_rule_definitions()
 
@@ -26,6 +28,7 @@ def test_loaded_rule_ids_are_ordered():
     ]
 
 
+# Verify that ARCH-003 uses the threshold declared in YAML.
 def test_arch_003_threshold_loaded_from_yaml():
     rules = load_rule_definitions()
 
@@ -36,6 +39,7 @@ def test_arch_003_threshold_loaded_from_yaml():
     assert config["threshold"]["max"] == 4
 
 
+# Verify that ARCH-009 uses the threshold declared in YAML.
 def test_arch_009_threshold_loaded_from_yaml():
     rules = load_rule_definitions()
 

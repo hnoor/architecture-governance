@@ -8,6 +8,7 @@ from app.governance.models import GovernanceReport
 logger = logging.getLogger(__name__)
 
 
+# Log the file and rule selection and return the start time for measuring elapsed time.
 def log_validation_start(
     architecture_file: str,
     rule_id: str | None,
@@ -26,6 +27,7 @@ def log_validation_start(
     return start_time
 
 
+# Log the report outcome and counts when evaluation finishes.
 def log_validation_complete(
     *,
     architecture_file: str,
@@ -56,6 +58,7 @@ def log_validation_complete(
     )
 
 
+# Perform basic structural validation of submitted Structurizr DSL.
 def validate_dsl_structure(dsl: str) -> None:
     """
     Perform basic structural validation of submitted Structurizr DSL.
@@ -79,6 +82,7 @@ def validate_dsl_structure(dsl: str) -> None:
         raise ArchitectureParseError("Structurizr DSL contains unbalanced braces.")
 
 
+# Check the DSL structure, parse the architecture, and evaluate rules to produce a report.
 def validate_dsl(
     dsl: str,
     architecture_file: str,

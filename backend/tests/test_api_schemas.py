@@ -1,10 +1,12 @@
 import pytest
+from pydantic import ValidationError
+
 from app.api.schemas import (
     GovernanceReportResponse,
 )
-from pydantic import ValidationError
 
 
+# Verify that the response schema accepts a valid governance report.
 def test_governance_report_response_accepts_valid_report():
     data = {
         "schema_version": "1.0",
@@ -28,6 +30,7 @@ def test_governance_report_response_accepts_valid_report():
     assert response.compliant is True
 
 
+# Verify that the report schema rejects an unsupported status.
 def test_governance_report_rejects_invalid_status():
     data = {
         "schema_version": "1.0",
@@ -48,6 +51,7 @@ def test_governance_report_rejects_invalid_status():
         GovernanceReportResponse(**data)
 
 
+# Verify that the report schema rejects an unknown schema version.
 def test_governance_report_rejects_unknown_schema_version():
     data = {
         "schema_version": "2.0",

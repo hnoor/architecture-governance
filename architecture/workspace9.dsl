@@ -33,11 +33,8 @@ workspace "ARCH-009 violation" "Architecture scenario containing a shared databa
 
       backend -> database "Uses"
 
-      # Keep Reporting Service connected so it is not an orphan.
       api -> reporting "Uses"
 
-      # Intentional ARCH-009 violation:
-      # Two service-layer components share the same database.
       reporting -> database "Uses"
     }
 

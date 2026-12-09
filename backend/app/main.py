@@ -21,6 +21,7 @@ app = FastAPI(
 )
 
 
+# Log the architecture parse error and return a structured HTTP 400 response.
 @app.exception_handler(ArchitectureParseError)
 async def architecture_parse_error_handler(
     request: Request,
@@ -47,6 +48,7 @@ async def architecture_parse_error_handler(
     )
 
 
+# Log the unknown rule error and return a structured HTTP 400 response.
 @app.exception_handler(UnknownGovernanceRuleError)
 async def unknown_rule_error_handler(
     request: Request,
@@ -73,6 +75,7 @@ async def unknown_rule_error_handler(
     )
 
 
+# Log the rule configuration error and return a structured HTTP 500 response.
 @app.exception_handler(RuleConfigurationError)
 async def rule_configuration_error_handler(
     request: Request,
@@ -99,6 +102,7 @@ async def rule_configuration_error_handler(
     )
 
 
+# Log the governance validation error and return a structured HTTP 500 response.
 @app.exception_handler(GovernanceValidationError)
 async def governance_validation_error_handler(
     request: Request,
@@ -127,6 +131,7 @@ async def governance_validation_error_handler(
 app.include_router(governance_router)
 
 
+# Return a fixed OK status so clients can check that the API is responding.
 @app.get("/health")
 def health_check() -> dict:
     return {

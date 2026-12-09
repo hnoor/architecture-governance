@@ -4,6 +4,7 @@ from app.architecture.models import Architecture
 from app.governance.models import GovernanceViolation
 
 
+# Inspect the architecture and return findings for cycles in the dependency graph.
 def check_arch_002(
     architecture: Architecture,
     config: dict[str, Any] | None = None,
@@ -30,19 +31,20 @@ def check_arch_002(
 
     violations: list[GovernanceViolation] = []
 
-    # Build adjacency list
     graph: dict[str, list[str]] = {}
 
+    # Create an adjacency list for every component, including isolated ones.
     for component in architecture.components:
         graph[component.id] = []
 
+    # Add directed edges to the dependency graph.
     for relationship in architecture.relationships:
         graph[relationship.source_id].append(relationship.target_id)
 
-    # Find cycles using DFS
     visited: set[str] = set()
     recursion_stack: set[str] = set()
 
+    # Follow dependencies depth first; a return to the active path identifies a cycle.
     def find_cycle(
         node_id: str,
         path: list[str],
@@ -52,6 +54,7 @@ def check_arch_002(
         recursion_stack.add(node_id)
         path.append(node_id)
 
+        # Follow outgoing edges to find a return to the active path.
         for neighbour_id in graph.get(node_id, []):
             if neighbour_id not in visited:
                 cycle = find_cycle(
@@ -72,7 +75,7 @@ def check_arch_002(
 
         return None
 
-    # Search the graph
+    # Start a search in each unvisited part of the graph.
     for component_id in graph:
         if component_id in visited:
             continue
@@ -85,6 +88,7 @@ def check_arch_002(
         if cycle:
             component_names = []
 
+            # Resolve cycle IDs to component names for the violation message.
             for component_id in cycle:
                 component = architecture.get_component(component_id)
 

@@ -1,15 +1,18 @@
 from pathlib import Path
 
+from helpers import assert_only_rule_failed
+
 from app.architecture.models import Architecture, Component
 from app.architecture.parser import StructurizrParser
 from app.governance.engine import GovernanceEngine
 from app.governance.rules.arch_006 import check_arch_006
-from helpers import assert_only_rule_failed
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
 
 
+# The baseline workspace must pass ARCH-006, which detects an orphan components in the configured
+# scope.
 def test_workspace0_has_no_arch_006_violation():
     parser = StructurizrParser()
 
@@ -20,6 +23,8 @@ def test_workspace0_has_no_arch_006_violation():
     assert violations == []
 
 
+# Workspace 6 should trigger ARCH-006; check the reported finding for orphan components in the
+# configured scope.
 def test_workspace6_has_arch_006_violation():
     parser = StructurizrParser()
 
@@ -40,6 +45,7 @@ def test_workspace6_has_arch_006_violation():
     assert "no incoming or outgoing dependencies" in violation.message
 
 
+# Run the full rule set on workspace 6 and verify that only ARCH-006 fails.
 def test_workspace6_fails_only_arch_006():
     parser = StructurizrParser()
 
@@ -58,6 +64,7 @@ def test_workspace6_fails_only_arch_006():
     )
 
 
+# Verify that ARCH-006 ignores C4 structural elements.
 def test_arch_006_ignores_c4_structural_elements():
     architecture = Architecture(
         components=[
@@ -93,11 +100,10 @@ def test_arch_006_ignores_c4_structural_elements():
     assert "system" not in violating_ids
     assert "application" not in violating_ids
 
-    # The actual leaf has no relationships,
-    # so it should still be considered orphaned.
     assert "ui" in violating_ids
 
 
+# Verify that ARCH-006 detects an orphan component.
 def test_arch_006_detects_orphan_component():
     architecture = Architecture(
         components=[

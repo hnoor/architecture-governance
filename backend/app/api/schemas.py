@@ -3,6 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
+# Request submitted to the deterministic architecture governance validation endpoint.
 class GovernanceValidationRequest(BaseModel):
     """
     Request submitted to the deterministic architecture
@@ -21,11 +22,9 @@ class GovernanceValidationRequest(BaseModel):
     )
 
 
-# ---------------------------------------------------------
-# GovernanceReport v1.0 response models
-# ---------------------------------------------------------
 
 
+# Component referenced by a governance violation.
 class ComponentReferenceResponse(BaseModel):
     """
     Component referenced by a governance violation.
@@ -38,6 +37,7 @@ class ComponentReferenceResponse(BaseModel):
     tags: list[str]
 
 
+# Deterministic architecture-governance violation.
 class GovernanceViolationResponse(BaseModel):
     """
     Deterministic architecture-governance violation.
@@ -60,6 +60,7 @@ class GovernanceViolationResponse(BaseModel):
     message: str
 
 
+# Result produced by one deterministic governance rule.
 class RuleResultResponse(BaseModel):
     """
     Result produced by one deterministic governance rule.
@@ -85,6 +86,7 @@ class RuleResultResponse(BaseModel):
     violations: list[GovernanceViolationResponse]
 
 
+# Aggregate result of a governance evaluation.
 class GovernanceSummaryResponse(BaseModel):
     """
     Aggregate result of a governance evaluation.
@@ -101,6 +103,7 @@ class GovernanceSummaryResponse(BaseModel):
     violation_count: int = Field(ge=0)
 
 
+# GovernanceReport v1.0.
 class GovernanceReportResponse(BaseModel):
     """
     GovernanceReport v1.0.

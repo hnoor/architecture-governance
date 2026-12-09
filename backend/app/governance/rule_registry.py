@@ -1,5 +1,6 @@
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable  # noqa: UP035
+from typing import Any
 
 from app.architecture.models import Architecture
 from app.governance.models import GovernanceViolation
@@ -42,32 +43,39 @@ RULE_IMPLEMENTATIONS: dict[
 }
 
 
+# Pairs a validated rule definition with the Python check that executes it.
 @dataclass(frozen=True)
 class GovernanceRule:
     definition: RuleDefinition
     check: RuleCheck
 
+    # Expose the configured rule ID for registry lookups.
     @property
     def rule_id(self) -> str:
         return self.definition.id
 
+    # Read the rule's display name from its definition.
     @property
     def name(self) -> str:
         return self.definition.name
 
+    # Read the configured severity used when reporting findings.
     @property
     def severity(self) -> str:
         return self.definition.severity
 
+    # Read the definition's switch to determine whether the engine should run the check.
     @property
     def enabled(self) -> bool:
         return self.definition.enabled
 
+    # Export the full definition as the configuration passed to its check.
     @property
     def config(self) -> dict[str, Any]:
         return self.definition.configuration()
 
 
+# Build the executable rule registry using YAML definitions and Python rule implementations.
 def build_rule_registry() -> tuple[GovernanceRule, ...]:
     """
     Build the executable rule registry using YAML definitions
@@ -78,6 +86,7 @@ def build_rule_registry() -> tuple[GovernanceRule, ...]:
 
     registry = []
 
+    # Pair each loaded definition with the check for its rule ID.
     for definition in definitions:
         implementation = RULE_IMPLEMENTATIONS.get(definition.id)
 

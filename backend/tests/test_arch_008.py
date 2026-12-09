@@ -1,14 +1,17 @@
 from pathlib import Path
 
+from helpers import assert_only_rule_failed
+
 from app.architecture.parser import StructurizrParser
 from app.governance.engine import GovernanceEngine
 from app.governance.rules.arch_008 import check_arch_008
-from helpers import assert_only_rule_failed
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
 
 
+# The baseline workspace must pass ARCH-008, which detects paths exceeding the dependency
+# depth limit.
 def test_workspace0_has_no_arch_008_violation():
     parser = StructurizrParser()
 
@@ -19,6 +22,8 @@ def test_workspace0_has_no_arch_008_violation():
     assert violations == []
 
 
+# Workspace 8 should trigger ARCH-008; check the reported finding for paths exceeding the
+# dependency depth limit.
 def test_workspace8_has_arch_008_violation():
     parser = StructurizrParser()
 
@@ -47,6 +52,7 @@ def test_workspace8_has_arch_008_violation():
     assert "Database" in violation.message
 
 
+# Run the full rule set on workspace 8 and verify that only ARCH-008 fails.
 def test_workspace8_fails_only_arch_008():
     parser = StructurizrParser()
 

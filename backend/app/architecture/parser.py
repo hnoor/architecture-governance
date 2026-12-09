@@ -10,6 +10,7 @@ from .models import (
 )
 
 
+# Parser for the subset of Structurizr DSL required by the Architecture Governance MVP.
 class StructurizrParser:
     """
     Parser for the subset of Structurizr DSL required by the
@@ -63,6 +64,7 @@ class StructurizrParser:
 
     QUOTED_STRING_PATTERN = re.compile(r'"([^"]*)"')
 
+    # Read the DSL file and delegate to the text parser to build an architecture.
     def parse_file(
         self,
         file_path: str | Path,
@@ -86,6 +88,8 @@ class StructurizrParser:
 
         return self.parse_text(content)
 
+    # Track DSL declarations and relationships line by line to build the model or raise a
+    # parse error.
     def parse_text(
         self,
         dsl: str,
@@ -123,6 +127,7 @@ class StructurizrParser:
         current_component: Component | None = None
         component_stack: list[str] = []
 
+        # Track declaration scope and line numbers while building the model.
         for line_number, raw_line in enumerate(lines, start=1):
             line = raw_line.strip()
 
@@ -169,6 +174,7 @@ class StructurizrParser:
                             f"Tags must be quoted strings."
                         )
 
+                    # Add normalized tags without duplicating existing ones.
                     for tag in tag_values:
                         normalised_tag = self._normalise_tag(tag)
 
@@ -254,6 +260,7 @@ class StructurizrParser:
 
         return architecture
 
+    # Backwards-compatible alias for parse_text().
     def parse(
         self,
         content: str,
@@ -261,6 +268,7 @@ class StructurizrParser:
         """Backwards-compatible alias for parse_text()."""
         return self.parse_text(content)
 
+    # Backwards-compatible alias for parse_file().
     def file(
         self,
         file_path: str | Path,
@@ -268,6 +276,7 @@ class StructurizrParser:
         """Backwards-compatible alias for parse_file()."""
         return self.parse_file(file_path)
 
+    # Backwards-compatible alias for parse_text().
     def text(
         self,
         dsl: str,
@@ -275,6 +284,7 @@ class StructurizrParser:
         """Backwards-compatible alias for parse_text()."""
         return self.parse_text(dsl)
 
+    # Extract all quoted strings from a DSL expression.
     @staticmethod
     def _extract_quoted_strings(
         value: str,
@@ -286,6 +296,7 @@ class StructurizrParser:
             for match in StructurizrParser.QUOTED_STRING_PATTERN.finditer(value)
         ]
 
+    # Strip whitespace and lowercase the tag for consistent comparisons.
     @staticmethod
     def _normalise_tag(
         tag: str,
@@ -293,6 +304,7 @@ class StructurizrParser:
         """Normalise tags for deterministic comparisons."""
         return tag.strip().lower()
 
+    # Strip hash and double-slash suffixes line by line, preserving line boundaries.
     @staticmethod
     def _remove_comments(
         content: str,
@@ -301,6 +313,7 @@ class StructurizrParser:
 
         lines = []
 
+        # Remove comment suffixes without shifting subsequent DSL line numbers.
         for line in content.splitlines():
             cleaned = re.sub(r"//.*$", "", line)
             cleaned = re.sub(r"#.*$", "", cleaned)

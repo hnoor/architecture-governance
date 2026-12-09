@@ -9,6 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
 
 
+# Verify that a passing report preserves its status and counts when exported as a dictionary.
 def test_compliant_report_serializes_to_dict():
     parser = StructurizrParser()
 
@@ -37,6 +38,7 @@ def test_compliant_report_serializes_to_dict():
     assert len(data["rule_results"]) == 10
 
 
+# Verify that a failing report includes its violation details in the serialized output.
 def test_failed_report_serializes_violation():
     parser = StructurizrParser()
 
@@ -75,6 +77,7 @@ def test_failed_report_serializes_violation():
     assert violation["message"]
 
 
+# Verify that the report serializes to valid JSON.
 def test_report_serializes_to_valid_json():
     parser = StructurizrParser()
 
@@ -101,6 +104,7 @@ def test_report_serializes_to_valid_json():
     )
 
 
+# Verify that the serialized report includes every required field.
 def test_governance_report_contains_required_fields():
     parser = StructurizrParser()
 
@@ -128,6 +132,7 @@ def test_governance_report_contains_required_fields():
     assert required_fields == set(data.keys())
 
 
+# Verify that the summary counts agree with the individual rule results.
 def test_governance_summary_is_consistent():
     parser = StructurizrParser()
 

@@ -1,10 +1,12 @@
 import pytest
+
 from app.governance.rule_loader import (
     RuleConfigurationError,
     load_rule_definition,
 )
 
 
+# Verify that invalid rule YAML is rejected.
 def test_invalid_rule_yaml_is_rejected(
     tmp_path,
 ):

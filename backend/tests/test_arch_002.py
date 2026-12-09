@@ -1,14 +1,16 @@
 from pathlib import Path
 
+from helpers import assert_only_rule_failed
+
 from app.architecture.parser import StructurizrParser
 from app.governance.engine import GovernanceEngine
 from app.governance.rules.arch_002 import check_arch_002
-from helpers import assert_only_rule_failed
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
 
 
+# Verify that workspace 0 has no circular dependency.
 def test_workspace0_has_no_circular_dependency():
     parser = StructurizrParser()
 
@@ -19,6 +21,8 @@ def test_workspace0_has_no_circular_dependency():
     assert violations == []
 
 
+# Workspace 2 should trigger ARCH-002; check the reported finding for cycles in the dependency
+# graph.
 def test_workspace2_has_arch_002_violation():
     parser = StructurizrParser()
 
@@ -37,6 +41,7 @@ def test_workspace2_has_arch_002_violation():
     assert "Worker" in violation.message
 
 
+# Run the full rule set on workspace 2 and verify that only ARCH-002 fails.
 def test_workspace2_fails_only_arch_002():
     parser = StructurizrParser()
 

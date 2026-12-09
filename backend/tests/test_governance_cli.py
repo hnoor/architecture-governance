@@ -1,17 +1,19 @@
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
+
 from app.cli import main
 from app.main import app
-from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
+# Incomplete invocations must print usage and exit with code 2.
 @pytest.mark.parametrize("args", [[], ["architecture/workspace0.dsl"], ["validate"]])
 def test_cli_requires_validate_and_architecture(args, capsys):
     with pytest.raises(SystemExit) as exc:
@@ -20,6 +22,8 @@ def test_cli_requires_validate_and_architecture(args, capsys):
     assert "usage:" in capsys.readouterr().err
 
 
+# Compare the CLI report and exit code with JSON and upload endpoint results for the same
+# fixture.
 @pytest.mark.parametrize(
     ("filename", "rule_id", "exit_code"),
     [
@@ -52,6 +56,7 @@ def test_cli_matches_both_api_endpoints(filename, rule_id, exit_code, capsys):
                 files={"file": (filename, path.read_bytes(), "text/plain")},
             ),
         ]
+    # Compare both API reports against CLI output after excluding timestamps.
     for response in responses:
         assert response.status_code == 200
         expected = response.json()
@@ -59,6 +64,7 @@ def test_cli_matches_both_api_endpoints(filename, rule_id, exit_code, capsys):
         assert report == expected
 
 
+# Empty, malformed, or non-UTF-8 DSL must produce a CLI error instead of a JSON report.
 @pytest.mark.parametrize("content", [b"", b"invalid DSL", b"workspace {", b"\xff"])
 def test_cli_invalid_input(content, tmp_path, capsys):
     path = tmp_path / "invalid.dsl"
@@ -69,6 +75,7 @@ def test_cli_invalid_input(content, tmp_path, capsys):
     assert "Governance validation error:" in captured.err
 
 
+# Exercise invalid paths, rule selection, and output handling; expect stderr and exit code 2.
 @pytest.mark.parametrize("case", ["missing", "directory", "extension", "unknown_rule", "output"])
 def test_cli_errors(case, tmp_path, capsys):
     args = [str(ROOT / "architecture/workspace0.dsl")]
@@ -90,6 +97,7 @@ def test_cli_errors(case, tmp_path, capsys):
     assert captured.err
 
 
+# Run the CLI as a subprocess and check its exit status and saved JSON report.
 @pytest.mark.parametrize(("filename", "exit_code"), [("workspace0.dsl", 0), ("workspace5.dsl", 1)])
 def test_module_entry_point_writes_report(filename, exit_code, tmp_path):
     output = tmp_path / "report.json"

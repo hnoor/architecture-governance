@@ -6,6 +6,8 @@ from app.governance.models import GovernanceViolation
 MAX_OUTGOING_DEPENDENCIES = 4
 
 
+# Inspect the architecture and return findings for components exceeding the outgoing
+# dependency limit.
 def check_arch_003(
     architecture: Architecture,
     config: dict[str, Any] | None = None,
@@ -42,6 +44,7 @@ def check_arch_003(
         list[str],
     ] = {component.id: [] for component in architecture.components}
 
+    # Group outgoing dependencies by source when both endpoints exist.
     for relationship in architecture.relationships:
         if (
             relationship.source_id in outgoing_dependencies
@@ -49,6 +52,7 @@ def check_arch_003(
         ):
             outgoing_dependencies[relationship.source_id].append(relationship.target_id)
 
+    # Report sources whose outgoing dependency count exceeds the configured maximum.
     for (
         component_id,
         target_ids,

@@ -19,6 +19,7 @@ DEFAULT_MESSAGE = (
 )
 
 
+# Convert the YAML layer configuration into a normalized lookup.
 def build_layer_order(
     layers: list[dict[str, Any]],
 ) -> dict[str, int]:
@@ -42,6 +43,7 @@ def build_layer_order(
 
     layer_order: dict[str, int] = {}
 
+    # Validate each layer and index its normalized name by level.
     for layer in layers:
         name = layer.get("name")
         level = layer.get("level")
@@ -57,6 +59,8 @@ def build_layer_order(
     return layer_order
 
 
+# Determine the governed architectural layer of a component from its tags using the
+# YAML-defined layer hierarchy.
 def get_layer(
     component,
     layer_order: dict[str, int],
@@ -66,6 +70,7 @@ def get_layer(
     from its tags using the YAML-defined layer hierarchy.
     """
 
+    # Find the first component tag matching a configured layer.
     for tag in component.tags:
         normalized_tag = tag.strip().lower()
 
@@ -78,6 +83,8 @@ def get_layer(
     return None
 
 
+# Inspect the architecture and return findings for dependencies that violate the configured
+# layer order.
 def check_arch_004(
     architecture: Architecture,
     config: dict[str, Any] | None = None,
@@ -94,9 +101,6 @@ def check_arch_004(
 
     config = config or {}
 
-    # ---------------------------------------------------------
-    # Rule metadata
-    # ---------------------------------------------------------
 
     rule_id = config.get(
         "id",
@@ -111,8 +115,6 @@ def check_arch_004(
         "name",
         "Layering Violation",
     )
-    # Loaded for completeness even though the executable
-    # algorithm is already associated with ARCH-004.
     rule_type = config.get(
         "type",
         "layering_constraint",
@@ -121,9 +123,6 @@ def check_arch_004(
     if rule_type != "layering_constraint":
         raise ValueError("ARCH-004 type must be 'layering_constraint'.")
 
-    # ---------------------------------------------------------
-    # Layer configuration
-    # ---------------------------------------------------------
 
     layers = config.get(
         "layers",
@@ -135,9 +134,6 @@ def check_arch_004(
 
     layer_order = build_layer_order(layers)
 
-    # ---------------------------------------------------------
-    # Constraint configuration
-    # ---------------------------------------------------------
 
     constraint = config.get(
         "constraint",
@@ -159,9 +155,6 @@ def check_arch_004(
         True,
     )
 
-    # ---------------------------------------------------------
-    # Message template
-    # ---------------------------------------------------------
 
     message_template = config.get(
         "message",
@@ -170,10 +163,8 @@ def check_arch_004(
 
     violations: list[GovernanceViolation] = []
 
-    # ---------------------------------------------------------
-    # Evaluate relationships
-    # ---------------------------------------------------------
 
+    # Compare endpoint levels to detect prohibited dependency directions.
     for relationship in architecture.relationships:
         source = architecture.get_component(relationship.source_id)
 
@@ -192,8 +183,6 @@ def check_arch_004(
             layer_order,
         )
 
-        # Components without a configured layer are outside
-        # ARCH-004's scope.
         if source_layer is None or target_layer is None:
             continue
 
@@ -209,17 +198,14 @@ def check_arch_004(
 
         is_violation = False
 
-        # Same-layer dependency.
         if target_level == source_level:
             if not allow_same_layer_dependencies:
                 is_violation = True
 
-        # Downward dependency.
         elif target_level > source_level:
             if not allow_downward_dependencies:
                 is_violation = True
 
-        # Upward dependency.
         elif target_level < source_level and prohibit_upward_dependencies:
             is_violation = True
 

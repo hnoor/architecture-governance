@@ -1,5 +1,3 @@
-"""Server-free governance validation: python -m app.cli validate ARCHITECTURE.dsl."""
-
 import argparse
 import sys
 from pathlib import Path
@@ -8,6 +6,8 @@ from app.exceptions import ArchitectureGovernanceError, ArchitectureParseError
 from app.governance.service import validate_dsl
 
 
+# Read a DSL file, evaluate the requested rules, and write the JSON report. Violations yield
+# exit code 1; input or output errors yield 2.
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -24,7 +24,7 @@ def main(argv: list[str] | None = None) -> int:
     validate.add_argument(
         "--fail-on-violations",
         action="store_true",
-        help="Return exit code 1 if the architecture is non-compliant (default: exit 0 after successful evaluation)",
+        help="Return exit code 1 for governance violations (already the default)",
     )
     args = parser.parse_args(argv)
 
@@ -35,7 +35,6 @@ def main(argv: list[str] | None = None) -> int:
         report = validate_dsl(dsl, args.architecture.name, rule_id=args.rule_id)
         payload = report.to_json() + "\n"
         if args.output:
-            args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(payload, encoding="utf-8")
         else:
             sys.stdout.write(payload)
@@ -43,7 +42,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Governance validation error: {exc}", file=sys.stderr)
         return 2
 
-    return 1 if args.fail_on_violations and not report.compliant else 0
+    return 0 if report.compliant else 1
 
 
 if __name__ == "__main__":

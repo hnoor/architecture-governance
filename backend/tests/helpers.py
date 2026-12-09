@@ -1,3 +1,4 @@
+# Compare failed rule IDs and verify every other evaluated rule passed.
 def assert_only_rule_failed(report, expected_rule_id: str) -> None:
     """
     Assert that exactly one governance rule failed and that it is
@@ -30,7 +31,6 @@ def assert_only_rule_failed(report, expected_rule_id: str) -> None:
         f"{expected_rule_id} failed but reported no violations."
     )
 
-    # All other evaluated rules must pass.
     unexpected_failures = [
         rule.rule_id
         for rule in report.rule_results
@@ -40,6 +40,7 @@ def assert_only_rule_failed(report, expected_rule_id: str) -> None:
     assert unexpected_failures == [], f"Unexpected rule failures: {unexpected_failures}"
 
 
+# Assert that every evaluated governance rule passed.
 def assert_all_rules_passed(report) -> None:
     """
     Assert that every evaluated governance rule passed.
