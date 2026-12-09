@@ -14,15 +14,18 @@ from .providers import AIProvider
 MAX_VIOLATIONS = 20
 
 
+# The governance input or the model output is not usable.
 class RemediationError(ValueError):
     """The governance input or the model output is not usable."""
 
 
+# Hash canonical JSON so reports with different key ordering have the same digest.
 def _report_digest(report: dict) -> str:
     data = json.dumps(report, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
 
+# Validate the report and collect failed violations with their rule IDs and positions.
 def _targets(report: dict) -> list[dict]:
     if report.get("schema_version") != "1.0":
         raise RemediationError("Expected GovernanceReport schema_version 1.0")
@@ -34,6 +37,7 @@ def _targets(report: dict) -> list[dict]:
     if not isinstance(rules, list):
         raise RemediationError("rule_results must be a list")
     items = []
+    # Collect remediation targets only from failed rules.
     for rule in rules:
         if not isinstance(rule, dict):
             raise RemediationError("Malformed rule result")
@@ -43,6 +47,7 @@ def _targets(report: dict) -> list[dict]:
         violations = rule.get("violations")
         if not isinstance(rule_id, str) or not isinstance(violations, list):
             raise RemediationError("Malformed failing rule")
+        # Keep the violation index so advice can be traced to the original finding.
         for idx, violation in enumerate(violations):
             if not isinstance(violation, dict):
                 raise RemediationError("Malformed violation")
@@ -62,12 +67,14 @@ def _targets(report: dict) -> list[dict]:
     return items
 
 
+# Reject blank or non-string fields and return trimmed text within the length limit.
 def _string(value: Any, field: str, *, max_len: int = 2500) -> str:
     if not isinstance(value, str) or not value.strip():
         raise RemediationError(f"Invalid AI field: {field}")
     return value.strip()[:max_len]
 
 
+# Match recommendations to the requested violations and reject missing or unexpected entries.
 def _validate_ai_response(text: str, targets: list[dict]) -> list[dict]:
     try:
         decoded = json.loads(text)
@@ -79,6 +86,7 @@ def _validate_ai_response(text: str, targets: list[dict]) -> list[dict]:
         raise RemediationError("AI response must contain recommendations array")
     expected = {(t["rule_id"], t["violation_index"]) for t in targets}
     result_by_key = {}
+    # Validate each recommendation against the expected rule and violation index.
     for rec in decoded["recommendations"]:
         if not isinstance(rec, dict):
             raise RemediationError("Malformed AI recommendation")
@@ -110,6 +118,8 @@ def _validate_ai_response(text: str, targets: list[dict]) -> list[dict]:
     return [result_by_key[(t["rule_id"], t["violation_index"])] for t in targets]
 
 
+# Request advice for eligible violations without changing the report; record when advice is
+# unavailable.
 def analyse(
     report: dict,
     *,
@@ -153,7 +163,6 @@ def analyse(
         raw = provider.complete(SYSTEM_PROMPT, make_user_prompt(report, selected, dsl))
         recs = _validate_ai_response(raw, selected)
     except Exception as exc:
-        # Log only the exception class, never untrusted provider text or secrets.
         logging.getLogger(__name__).warning(
             "AI remediation unavailable: %s", type(exc).__name__
         )
@@ -171,6 +180,7 @@ def analyse(
 _MD_SPECIAL = re.compile(r"([\\`*_{}\[\]()#+!|>])")
 
 
+# Limit and escape untrusted text so it displays literally in the Markdown report.
 def _md(value: Any, max_len: int = 1200) -> str:
     """Render model-originated text as plain Markdown-safe text."""
     value = html.escape(str(value or "")[:max_len], quote=True)
@@ -178,6 +188,7 @@ def _md(value: Any, max_len: int = 1200) -> str:
     return _MD_SPECIAL.sub(r"\\\1", value)
 
 
+# Format the advisory status and recommendations into a Markdown summary.
 def render_markdown(result: dict) -> str:
     lines = [
         "## AI-assisted architectural remediation",
@@ -196,6 +207,7 @@ def render_markdown(result: dict) -> str:
         f"**Model:** {_md(result.get('model'))}"
     )
     lines.append("")
+    # Render a separate Markdown entry for each recommendation.
     for rec in result["recommendations"]:
         rule_id = _md(rec["rule_id"])
         number = int(rec["violation_index"]) + 1

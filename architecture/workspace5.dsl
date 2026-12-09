@@ -24,13 +24,10 @@ workspace "ARCH-005 violation" "Architecture scenario containing a direct API to
         tags "database" "persistence layer"
       }
 
-      # Valid baseline dependencies
       frontend -> api "Calls" "HTTPS"
       api -> backend "Uses"
       backend -> database "Uses"
 
-      # Intentional ARCH-005 violation:
-      # API accesses the database directly.
       api -> database "Uses"
     }
 

@@ -3,6 +3,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
+# Validated representation of a governance-rule YAML file.
 class RuleDefinition(BaseModel):
     """
     Validated representation of a governance-rule YAML file.
@@ -30,6 +31,7 @@ class RuleDefinition(BaseModel):
 
     enabled: bool = True
 
+    # Return the complete rule configuration as a dictionary.
     def configuration(self) -> dict[str, Any]:
         """
         Return the complete rule configuration as a dictionary.

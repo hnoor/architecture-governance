@@ -1,3 +1,10 @@
+from fastapi import (
+    APIRouter,
+    File,
+    Query,
+    UploadFile,
+)
+
 from app.api.schemas import (
     GovernanceReportResponse,
     GovernanceValidationRequest,
@@ -7,12 +14,6 @@ from app.exceptions import (
 )
 from app.governance.service import validate_dsl
 from app.governance.service import validate_dsl_structure as validate_dsl_structure
-from fastapi import (
-    APIRouter,
-    File,
-    Query,
-    UploadFile,
-)
 
 router = APIRouter(
     prefix="/api/governance",
@@ -20,6 +21,8 @@ router = APIRouter(
 )
 
 
+# Pass the submitted DSL and optional rule filter to the shared validator and return its
+# report.
 @router.post(
     "/validate",
     response_model=GovernanceReportResponse,
@@ -41,6 +44,7 @@ def validate_architecture(
     ).to_dict()
 
 
+# Decode the uploaded DSL as UTF-8 and run the shared validator, rejecting invalid uploads.
 @router.post(
     "/validate-file",
     response_model=GovernanceReportResponse,

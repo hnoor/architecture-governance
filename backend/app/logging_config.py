@@ -6,11 +6,14 @@ from pathlib import Path
 from typing import Any
 
 
+# Format log records as JSON.
 class JsonFormatter(logging.Formatter):
     """
     Format log records as JSON.
     """
 
+    # Build a JSON log entry from the record, including structured fields and exception
+    # details when available.
     def format(self, record: logging.LogRecord) -> str:
         log_data: dict[str, Any] = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -30,6 +33,7 @@ class JsonFormatter(logging.Formatter):
             "duration_ms",
         )
 
+        # Copy available structured fields into the JSON entry.
         for field in structured_fields:
             value = getattr(
                 record,
@@ -49,11 +53,13 @@ class JsonFormatter(logging.Formatter):
         )
 
 
+# Allow only log records that contain exception information.
 class ExceptionOnlyFilter(logging.Filter):
     """
     Allow only log records that contain exception information.
     """
 
+    # Inspect the record's exception information to decide whether the handler should emit it.
     def filter(
         self,
         record: logging.LogRecord,
@@ -61,6 +67,7 @@ class ExceptionOnlyFilter(logging.Filter):
         return record.exc_info is not None
 
 
+# Attach the configured handlers to the root logger and return the log file path.
 def configure_logging() -> Path:
     """
     Configure application logging.
@@ -88,9 +95,6 @@ def configure_logging() -> Path:
 
     formatter = JsonFormatter()
 
-    # ---------------------------------------------------------
-    # File handler
-    # ---------------------------------------------------------
 
     file_handler = logging.FileHandler(
         log_file,
@@ -101,10 +105,6 @@ def configure_logging() -> Path:
 
     file_handler.setFormatter(formatter)
 
-    # ---------------------------------------------------------
-    # Console handler
-    # Exceptions only
-    # ---------------------------------------------------------
 
     console_handler = logging.StreamHandler(sys.stderr)
 
@@ -114,9 +114,6 @@ def configure_logging() -> Path:
 
     console_handler.setFormatter(formatter)
 
-    # ---------------------------------------------------------
-    # Root logger
-    # ---------------------------------------------------------
 
     root_logger = logging.getLogger()
 

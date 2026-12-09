@@ -4,6 +4,7 @@ from app.governance.models import (
 )
 
 
+# A passing report must be compliant and contain no violations.
 def test_governance_report_passed_state():
 
     report = GovernanceReport(
@@ -25,6 +26,7 @@ def test_governance_report_passed_state():
     assert report.violation_count == 0
 
 
+# A failing report must expose its violations and mark the architecture noncompliant.
 def test_governance_report_failed_state():
 
     report = GovernanceReport(

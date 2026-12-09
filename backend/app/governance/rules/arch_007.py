@@ -10,6 +10,8 @@ DEFAULT_MESSAGE = (
 )
 
 
+# Inspect the architecture and return findings for external dependencies that bypass the
+# allowed boundary.
 def check_arch_007(
     architecture: Architecture,
     config: dict[str, Any] | None = None,
@@ -26,9 +28,6 @@ def check_arch_007(
 
     config = config or {}
 
-    # ---------------------------------------------------------
-    # Rule metadata
-    # ---------------------------------------------------------
 
     rule_id = config.get(
         "id",
@@ -53,9 +52,6 @@ def check_arch_007(
     if rule_type != "external_boundary":
         raise ValueError("ARCH-007 type must be 'external_boundary'.")
 
-    # ---------------------------------------------------------
-    # Source configuration
-    # ---------------------------------------------------------
 
     source_config = config.get(
         "source",
@@ -70,9 +66,6 @@ def check_arch_007(
     if not isinstance(source_tag, str):
         raise ValueError("ARCH-007 source.tag must be a string.")
 
-    # ---------------------------------------------------------
-    # Allowed target configuration
-    # ---------------------------------------------------------
 
     allowed_target_config = config.get(
         "allowed_target",
@@ -87,9 +80,6 @@ def check_arch_007(
     if not isinstance(allowed_target_tag, str):
         raise ValueError("ARCH-007 allowed_target.tag must be a string.")
 
-    # ---------------------------------------------------------
-    # Relationship configuration
-    # ---------------------------------------------------------
 
     relationship_config = config.get(
         "relationship",
@@ -104,9 +94,6 @@ def check_arch_007(
     if relationship_type != "dependency":
         raise ValueError("ARCH-007 relationship.type must be 'dependency'.")
 
-    # ---------------------------------------------------------
-    # Message configuration
-    # ---------------------------------------------------------
 
     message_template = config.get(
         "message",
@@ -118,10 +105,8 @@ def check_arch_007(
 
     violations: list[GovernanceViolation] = []
 
-    # ---------------------------------------------------------
-    # Evaluate relationships
-    # ---------------------------------------------------------
 
+    # Check whether dependencies from external components cross the configured boundary.
     for relationship in architecture.relationships:
         source = architecture.get_component(relationship.source_id)
 
@@ -130,11 +115,9 @@ def check_arch_007(
         if source is None or target is None:
             continue
 
-        # Rule applies only to configured external sources.
         if not source.has_tag(source_tag):
             continue
 
-        # External -> configured API boundary is permitted.
         if target.has_tag(allowed_target_tag):
             continue
 

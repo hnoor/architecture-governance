@@ -10,6 +10,8 @@ from .providers import AnthropicProvider, OpenAIProvider
 from .service import analyse, render_markdown
 
 
+# Read the selected provider's credentials and model from the environment; leave the provider
+# unset if either is missing.
 def _provider_from_environment(name: str):
     timeout = int(os.environ.get("AI_TIMEOUT_SECONDS", "30"))
     if name == "openai":
@@ -27,6 +29,8 @@ def _provider_from_environment(name: str):
     return None, ""
 
 
+# Read a governance report and write advisory JSON and Markdown; return 2 if inputs or outputs
+# cannot be processed.
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Produce advisory AI remediation from a governance report"
@@ -74,7 +78,6 @@ def main(argv: list[str] | None = None) -> int:
                     output.write("\n" + markdown + "\n")
         print(f"AI remediation status: {result['status']} (provider: {args.provider})")
         print(f"Saved {args.output_json} and {args.output_md}")
-        # An AI outage never overrides deterministic governance PASS/FAIL.
         return 0
     except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
         print(

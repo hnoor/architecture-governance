@@ -5,6 +5,7 @@ from app.architecture.models import Architecture
 from app.governance.models import GovernanceViolation
 
 
+# Represents an ARCH-001 governance violation.
 @dataclass
 class Violation:
     """
@@ -22,6 +23,7 @@ class Violation:
     message: str
 
 
+# Inspect the architecture and return findings for direct UI-to-database dependencies.
 def check_arch_001(
     architecture: Architecture,
     config: dict[str, Any] | None = None,
@@ -69,6 +71,7 @@ def check_arch_001(
 
     violations: list[GovernanceViolation] = []
 
+    # Identify direct dependencies from a governed UI component to a database.
     for relationship in architecture.relationships:
         source = architecture.get_component(relationship.source_id)
 
@@ -77,11 +80,9 @@ def check_arch_001(
         if source is None or target is None:
             continue
 
-        # Check source semantic type.
         if not source.has_tag(source_tag):
             continue
 
-        # Check target semantic type.
         if not target.has_tag(target_tag):
             continue
 

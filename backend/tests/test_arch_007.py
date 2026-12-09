@@ -1,14 +1,17 @@
 from pathlib import Path
 
+from helpers import assert_only_rule_failed
+
 from app.architecture.parser import StructurizrParser
 from app.governance.engine import GovernanceEngine
 from app.governance.rules.arch_007 import check_arch_007
-from helpers import assert_only_rule_failed
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
 
 
+# The baseline workspace must pass ARCH-007, which detects external dependencies that bypass
+# the allowed boundary.
 def test_workspace0_has_no_arch_007_violation():
     parser = StructurizrParser()
 
@@ -19,6 +22,8 @@ def test_workspace0_has_no_arch_007_violation():
     assert violations == []
 
 
+# Workspace 7 should trigger ARCH-007; check the reported finding for external dependencies
+# that bypass the allowed boundary.
 def test_workspace7_has_arch_007_violation():
     parser = StructurizrParser()
 
@@ -40,6 +45,7 @@ def test_workspace7_has_arch_007_violation():
     assert "API layer" in violation.message
 
 
+# Run the full rule set on workspace 7 and verify that only ARCH-007 fails.
 def test_workspace7_fails_only_arch_007():
     parser = StructurizrParser()
 

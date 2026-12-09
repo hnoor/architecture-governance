@@ -32,7 +32,6 @@ workspace "ARCH-010 violation" "Architecture scenario containing a forbidden dir
       api -> backend "Uses"
       backend -> database "Uses"
 
-      # Intentional ARCH-010 violation:
       backend -> reporting "Uses"
     }
 

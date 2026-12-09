@@ -28,13 +28,10 @@ workspace "ARCH-006 violation" "Architecture scenario containing an orphan compo
         tags "application" "service layer"
       }
 
-      # Valid baseline dependencies
       frontend -> api "Calls" "HTTPS"
       api -> backend "Uses"
       backend -> database "Uses"
 
-      # No relationships are defined for orphan_service.
-      # This intentionally triggers ARCH-006.
     }
 
     Software_Developer -> softwaresystem__1 "Uses"

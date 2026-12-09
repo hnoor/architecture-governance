@@ -10,6 +10,7 @@ DEFAULT_MESSAGE = (
 )
 
 
+# Inspect the architecture and return findings for paths exceeding the dependency depth limit.
 def check_arch_008(
     architecture: Architecture,
     config: dict[str, Any] | None = None,
@@ -29,9 +30,6 @@ def check_arch_008(
 
     config = config or {}
 
-    # ---------------------------------------------------------
-    # Rule metadata
-    # ---------------------------------------------------------
 
     rule_id = config.get(
         "id",
@@ -56,9 +54,6 @@ def check_arch_008(
     if rule_type != "maximum_dependency_depth":
         raise ValueError("ARCH-008 type must be 'maximum_dependency_depth'.")
 
-    # ---------------------------------------------------------
-    # Threshold configuration
-    # ---------------------------------------------------------
 
     threshold_config = config.get(
         "threshold",
@@ -76,9 +71,6 @@ def check_arch_008(
     if max_depth < 0:
         raise ValueError("ARCH-008 threshold.max must not be negative.")
 
-    # ---------------------------------------------------------
-    # Relationship configuration
-    # ---------------------------------------------------------
 
     relationship_config = config.get(
         "relationship",
@@ -93,9 +85,6 @@ def check_arch_008(
     if relationship_type != "dependency":
         raise ValueError("ARCH-008 relationship.type must be 'dependency'.")
 
-    # ---------------------------------------------------------
-    # Message configuration
-    # ---------------------------------------------------------
 
     message_template = config.get(
         "message",
@@ -105,22 +94,18 @@ def check_arch_008(
     if not isinstance(message_template, str):
         raise ValueError("ARCH-008 message must be a string.")
 
-    # ---------------------------------------------------------
-    # Build dependency graph
-    # ---------------------------------------------------------
 
     graph: dict[str, list[str]] = {
         component.id: [] for component in architecture.components
     }
 
+    # Index outgoing edges for dependency-path traversal.
     for relationship in architecture.relationships:
         if relationship.source_id in graph and relationship.target_id in graph:
             graph[relationship.source_id].append(relationship.target_id)
 
-    # ---------------------------------------------------------
-    # Longest simple dependency path
-    # ---------------------------------------------------------
 
+    # Return the longest simple dependency path beginning at node_id.
     def longest_path_from(
         node_id: str,
         current_path: list[str],
@@ -135,11 +120,11 @@ def check_arch_008(
 
         longest_path = current_path.copy()
 
+        # Explore possible continuations to find the longest simple path.
         for target_id in graph.get(
             node_id,
             [],
         ):
-            # ARCH-002 owns circular-dependency detection.
             if target_id in current_path:
                 continue
 
@@ -155,17 +140,14 @@ def check_arch_008(
 
     violations: list[GovernanceViolation] = []
 
-    # ---------------------------------------------------------
-    # Evaluate every component
-    # ---------------------------------------------------------
 
+    # Check dependency depth from each eligible starting component.
     for component in architecture.components:
         longest_path = longest_path_from(
             component.id,
             [component.id],
         )
 
-        # Depth is measured in edges rather than components.
         actual_depth = len(longest_path) - 1
 
         if actual_depth <= max_depth:
@@ -178,6 +160,7 @@ def check_arch_008(
 
         path_names: list[str] = []
 
+        # Resolve the path to readable names for the depth violation.
         for component_id in longest_path:
             path_component = architecture.get_component(component_id)
 

@@ -10,7 +10,6 @@ permissions:
 jobs:
   backend-tests:
     name: Backend pytest
-    # Python 3.14.4 has an x64 build for Ubuntu 24.04, but not 26.04.
     runs-on: ubuntu-24.04
 
     timeout-minutes: 10

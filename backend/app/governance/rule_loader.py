@@ -1,15 +1,17 @@
 from pathlib import Path
 
 import yaml
+from pydantic import ValidationError
+
 from app.exceptions import RuleConfigurationError
 from app.governance.rule_definition import RuleDefinition
-from pydantic import ValidationError
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 DEFAULT_RULE_DIRECTORY = PROJECT_ROOT / "architecture" / "rules"
 
 
+# Load and validate one governance-rule YAML file.
 def load_rule_definition(
     file_path: str | Path,
 ) -> RuleDefinition:
@@ -53,6 +55,7 @@ def load_rule_definition(
     return definition
 
 
+# Load every ARCH-*.yml definition from the rule directory.
 def load_rule_definitions(
     rule_directory: str | Path = DEFAULT_RULE_DIRECTORY,
 ) -> list[RuleDefinition]:

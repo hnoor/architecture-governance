@@ -6,14 +6,19 @@ import urllib.request
 from typing import Protocol
 
 
+# An external AI request or response could not be processed.
 class AIProviderError(RuntimeError):
     """An external AI request or response could not be processed."""
 
 
+# Defines the text-completion interface shared by remediation providers.
 class AIProvider(Protocol):
+    # Define the adapter contract: accept system and user prompts and return generated text.
     def complete(self, system_prompt: str, user_prompt: str) -> str: ...
 
 
+# Send the JSON payload with a timeout and decode the response, translating request failures
+# into provider errors.
 def _post_json(url: str, headers: dict[str, str], payload: dict, timeout: int) -> dict:
     body = json.dumps(payload).encode("utf-8")
     request = urllib.request.Request(url, data=body, headers=headers, method="POST")
@@ -27,7 +32,6 @@ def _post_json(url: str, headers: dict[str, str], payload: dict, timeout: int) -
             raise AIProviderError("Unexpected AI response structure")
         return parsed
     except urllib.error.HTTPError as exc:
-        # Do not log response bodies or credentials from third-party services.
         raise AIProviderError(f"AI provider returned HTTP {exc.code}") from exc
     except (urllib.error.URLError, TimeoutError) as exc:
         raise AIProviderError(
@@ -37,14 +41,17 @@ def _post_json(url: str, headers: dict[str, str], payload: dict, timeout: int) -
         raise AIProviderError("AI provider returned invalid JSON") from exc
 
 
+# Calls the OpenAI Responses API.
 class OpenAIProvider:
     """Calls the OpenAI Responses API."""
 
+    # Store the credentials, model, and timeout for subsequent completion requests.
     def __init__(self, *, api_key: str, model: str, timeout: int = 30):
         self.api_key = api_key
         self.model = model
         self.timeout = timeout
 
+    # Submit both prompts and extract the generated text from the provider response.
     def complete(self, system_prompt: str, user_prompt: str) -> str:
         response = _post_json(
             "https://api.openai.com/v1/responses",
@@ -75,14 +82,17 @@ class OpenAIProvider:
         return "".join(texts)
 
 
+# Calls the Anthropic Messages API.
 class AnthropicProvider:
     """Calls the Anthropic Messages API."""
 
+    # Store the credentials, model, and timeout for subsequent completion requests.
     def __init__(self, *, api_key: str, model: str, timeout: int = 30):
         self.api_key = api_key
         self.model = model
         self.timeout = timeout
 
+    # Submit both prompts and extract the generated text from the provider response.
     def complete(self, system_prompt: str, user_prompt: str) -> str:
         response = _post_json(
             "https://api.anthropic.com/v1/messages",

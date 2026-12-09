@@ -8,7 +8,10 @@ from app.governance.models import GovernanceReport, RuleResult
 from app.governance.rule_registry import RULE_REGISTRY
 
 
+# Runs registered rules against a parsed architecture and collects their results.
 class GovernanceEngine:
+    # Run the enabled checks matching the optional rule ID and aggregate their violations into
+    # a report.
     def validate(
         self,
         architecture: Architecture,
@@ -16,10 +19,8 @@ class GovernanceEngine:
         rule_id: str | None = None,
     ) -> GovernanceReport:
 
-        ## Fetch enabled rules from the registry
         rule_results: list[RuleResult] = []
 
-        ##filter enabled rules
         enabled_rules = [rule for rule in RULE_REGISTRY if rule.enabled]
 
         if rule_id is not None:
@@ -33,7 +34,7 @@ class GovernanceEngine:
                 raise UnknownGovernanceRuleError(
                     f"Unknown or disabled governance rule: {normalized_rule_id}"
                 )
-        ## Evaluate each enabled rule
+        # Run each selected check and record its violations and pass/fail status.
         for rule in enabled_rules:
             try:
                 violations = rule.check(
@@ -71,7 +72,6 @@ class GovernanceEngine:
 
         overall_status = "PASS" if rules_failed == 0 else "FAIL"
 
-        ## compiLe governance report
         return GovernanceReport(
             architecture_file=architecture_file,
             status=overall_status,

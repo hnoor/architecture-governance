@@ -23,6 +23,7 @@ zero-based violation_index. No Markdown fences or other prose.
 """
 
 
+# Package the violations and optional DSL context into the user prompt for remediation.
 def make_user_prompt(
     report: dict, targets: list[dict], dsl: str | None, max_dsl_chars: int = 16000
 ) -> str:

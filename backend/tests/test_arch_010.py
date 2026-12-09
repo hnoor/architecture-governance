@@ -1,14 +1,17 @@
 from pathlib import Path
 
+from helpers import assert_only_rule_failed
+
 from app.architecture.parser import StructurizrParser
 from app.governance.engine import GovernanceEngine
 from app.governance.rules.arch_010 import check_arch_010
-from helpers import assert_only_rule_failed
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ARCHITECTURE_DIR = PROJECT_ROOT / "architecture"
 
 
+# The baseline workspace must pass ARCH-010, which detects prohibited direct dependencies
+# between services.
 def test_workspace0_has_no_arch_010_violation():
     parser = StructurizrParser()
 
@@ -19,6 +22,8 @@ def test_workspace0_has_no_arch_010_violation():
     assert violations == []
 
 
+# Workspace 10 should trigger ARCH-010; check the reported finding for prohibited direct
+# dependencies between services.
 def test_workspace10_has_arch_010_violation():
     parser = StructurizrParser()
 
@@ -39,6 +44,7 @@ def test_workspace10_has_arch_010_violation():
     assert "Direct service-to-service" in violation.message
 
 
+# Run the full rule set on workspace 10 and verify that only ARCH-010 fails.
 def test_workspace10_fails_only_arch_010():
     parser = StructurizrParser()
 

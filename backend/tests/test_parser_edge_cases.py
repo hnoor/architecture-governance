@@ -1,13 +1,16 @@
 import pytest
+
 from app.architecture.parser import StructurizrParser
 from app.exceptions import ArchitectureParseError
 
 
+# Create a fresh Structurizr parser for each parser test.
 @pytest.fixture
 def parser() -> StructurizrParser:
     return StructurizrParser()
 
 
+# Verify that duplicate component IDs are rejected.
 def test_duplicate_component_ids_are_rejected(
     parser: StructurizrParser,
 ):
@@ -32,6 +35,7 @@ def test_duplicate_component_ids_are_rejected(
         parser.parse_text(dsl)
 
 
+# Verify that an unknown relationship source is rejected.
 def test_unknown_relationship_source_is_rejected(
     parser: StructurizrParser,
 ):
@@ -54,6 +58,7 @@ def test_unknown_relationship_source_is_rejected(
         parser.parse_text(dsl)
 
 
+# Verify that an unknown relationship target is rejected.
 def test_unknown_relationship_target_is_rejected(
     parser: StructurizrParser,
 ):
@@ -76,6 +81,7 @@ def test_unknown_relationship_target_is_rejected(
         parser.parse_text(dsl)
 
 
+# Verify that an empty model is rejected.
 def test_empty_model_is_rejected(
     parser: StructurizrParser,
 ):
@@ -93,6 +99,7 @@ def test_empty_model_is_rejected(
         parser.parse_text(dsl)
 
 
+# Verify that empty DSL is rejected.
 def test_empty_dsl_is_rejected(
     parser: StructurizrParser,
 ):
@@ -103,6 +110,7 @@ def test_empty_dsl_is_rejected(
         parser.parse_text("")
 
 
+# Verify that DSL with no workspace declaration is rejected.
 def test_missing_workspace_is_rejected(
     parser: StructurizrParser,
 ):
@@ -119,6 +127,7 @@ def test_missing_workspace_is_rejected(
         parser.parse_text(dsl)
 
 
+# Verify that an empty model block is rejected.
 def test_empty_model_block_is_rejected(
     parser: StructurizrParser,
 ):
@@ -136,6 +145,7 @@ def test_empty_model_block_is_rejected(
         parser.parse_text(dsl)
 
 
+# Verify that unbalanced braces are rejected.
 def test_unbalanced_braces_are_rejected(
     parser: StructurizrParser,
 ):
@@ -154,6 +164,7 @@ def test_unbalanced_braces_are_rejected(
         parser.parse_text(dsl)
 
 
+# Verify that hash comments are ignored.
 def test_hash_comments_are_ignored(
     parser: StructurizrParser,
 ):
@@ -184,6 +195,7 @@ def test_hash_comments_are_ignored(
     assert len(architecture.relationships) == 1
 
 
+# Verify that double-slash comments are ignored.
 def test_double_slash_comments_are_ignored(
     parser: StructurizrParser,
 ):
@@ -212,6 +224,7 @@ def test_double_slash_comments_are_ignored(
     assert len(architecture.relationships) == 1
 
 
+# Parse the same model with Unix and Windows line endings and compare the results.
 @pytest.mark.parametrize(
     "newline",
     [
@@ -246,6 +259,7 @@ def test_parser_supports_lf_and_crlf(
     assert len(architecture.relationships) == 1
 
 
+# Verify that malformed tags are rejected.
 def test_malformed_tags_are_rejected(
     parser: StructurizrParser,
 ):
@@ -266,6 +280,7 @@ def test_malformed_tags_are_rejected(
         parser.parse_text(dsl)
 
 
+# Verify that duplicate tags are deduplicated.
 def test_duplicate_tags_are_deduplicated(
     parser: StructurizrParser,
 ):

@@ -21,6 +21,7 @@ from app.ai.service import (
 )
 
 
+# Build a failing report with two violations as input to remediation tests.
 def failing_report():
     return {
         "schema_version": "1.0",
@@ -70,6 +71,7 @@ def failing_report():
     }
 
 
+# Encode a sample recommendation response for the stub provider.
 def model_json():
     return json.dumps(
         {
@@ -96,11 +98,14 @@ def model_json():
     )
 
 
+# Returns controlled completion text so tests can exercise remediation without network access.
 class StubProvider:
+    # Store the canned response and start the provider call count at zero.
     def __init__(self, text: str):
         self.text = text
         self.calls = 0
 
+    # Record the call, check the prompts, and return the canned provider response.
     def complete(self, system_prompt, user_prompt):
         self.calls += 1
         assert "authoritative" in system_prompt.lower()
@@ -108,7 +113,10 @@ class StubProvider:
         return self.text
 
 
+# Checks advisory generation, validation, and fallback behavior independently of live
+# providers.
 class RemediationTests(unittest.TestCase):
+    # Check that both violations receive advice and the authoritative report stays unchanged.
     def test_produces_two_advisory_recommendations_without_mutating_report(self):
         report = failing_report()
         before = copy.deepcopy(report)
@@ -124,6 +132,7 @@ class RemediationTests(unittest.TestCase):
         self.assertNotIn("compliant", result)
         self.assertNotIn("rule_results", result)
 
+    # A passing report must not trigger a provider call.
     def test_compliant_report_skips_model(self):
         report = failing_report()
         report["status"], report["compliant"] = "PASS", True
@@ -133,33 +142,39 @@ class RemediationTests(unittest.TestCase):
         self.assertEqual(result["status"], "skipped")
         self.assertEqual(provider.calls, 0)
 
+    # Missing provider configuration must leave the governance decision intact.
     def test_unconfigured_provider_does_not_stop_gate(self):
         result = analyse(failing_report(), provider=None)
         self.assertEqual(result["status"], "unavailable")
         self.assertEqual(result["recommendations"], [])
 
+    # Reject advice that refers to a rule absent from the report.
     def test_rejects_hallucinated_rule(self):
         data = json.loads(model_json())
         data["recommendations"][0]["rule_id"] = "ARCH-999"
         with self.assertRaises(RemediationError):
             _validate_ai_response(json.dumps(data), _targets(failing_report()))
 
+    # Reject advice whose index does not identify an input violation.
     def test_rejects_incorrect_violation_index(self):
         data = json.loads(model_json())
         data["recommendations"][0]["violation_index"] = 10
         with self.assertRaises(RemediationError):
             _validate_ai_response(json.dumps(data), _targets(failing_report()))
 
+    # Reject a response that omits advice for a requested violation.
     def test_rejects_incomplete_recommendations(self):
         data = json.loads(model_json())
         data["recommendations"].pop()
         with self.assertRaises(RemediationError):
             _validate_ai_response(json.dumps(data), _targets(failing_report()))
 
+    # Malformed provider output should mark advice unavailable rather than alter the gate.
     def test_invalid_provider_response_keeps_ai_unavailable(self):
         result = analyse(failing_report(), provider=StubProvider("not json"))
         self.assertEqual(result["status"], "unavailable")
 
+    # Untrusted recommendation text must render as text rather than HTML or Markdown markup.
     def test_markdown_escapes_untrusted_html_and_markdown(self):
         data = json.loads(model_json())
         data["recommendations"][0]["explanation"] = (
@@ -171,12 +186,14 @@ class RemediationTests(unittest.TestCase):
         self.assertIn("&lt;script&gt;", markdown)
         self.assertIn("ARCH-001", markdown)
 
+    # Contradictory compliance fields must prevent advice generation.
     def test_rejects_inconsistent_governance_report(self):
         report = failing_report()
         report["compliant"] = True
         with self.assertRaises(RemediationError):
             analyse(report, provider=None)
 
+    # With the provider disabled, the CLI must still write JSON and Markdown artifacts.
     def test_offline_cli_produces_two_artifacts(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -202,7 +219,9 @@ class RemediationTests(unittest.TestCase):
             self.assertIn("AI-assisted", output_md.read_text())
 
 
+# Checks how provider adapters extract text from mocked API responses.
 class ProviderResponseTests(unittest.TestCase):
+    # Feed a mocked Responses API payload to the adapter and check the extracted text.
     def test_openai_response_extraction(self):
         response = {
             "output": [
@@ -221,6 +240,7 @@ class ProviderResponseTests(unittest.TestCase):
                 post.call_args[0][0], "https://api.openai.com/v1/responses"
             )
 
+    # Feed a mocked Messages API payload to the adapter and check the extracted text.
     def test_anthropic_response_extraction(self):
         response = {"content": [{"type": "text", "text": model_json()}]}
         with patch("app.ai.providers._post_json", return_value=response) as post:

@@ -10,6 +10,7 @@ DEFAULT_MESSAGE = (
 )
 
 
+# Inspect the architecture and return findings for direct API-to-database dependencies.
 def check_arch_005(
     architecture: Architecture,
     config: dict[str, Any] | None = None,
@@ -26,9 +27,6 @@ def check_arch_005(
 
     config = config or {}
 
-    # ---------------------------------------------------------
-    # Rule metadata
-    # ---------------------------------------------------------
 
     rule_id = config.get(
         "id",
@@ -52,9 +50,6 @@ def check_arch_005(
     if rule_type != "forbidden_dependency":
         raise ValueError("ARCH-005 type must be 'forbidden_dependency'.")
 
-    # ---------------------------------------------------------
-    # Source / target configuration
-    # ---------------------------------------------------------
 
     source_config = config.get(
         "source",
@@ -82,9 +77,6 @@ def check_arch_005(
     if not isinstance(target_tag, str):
         raise ValueError("ARCH-005 target.tag must be a string.")
 
-    # ---------------------------------------------------------
-    # Relationship configuration
-    # ---------------------------------------------------------
 
     relationship_config = config.get(
         "relationship",
@@ -99,9 +91,6 @@ def check_arch_005(
     if relationship_type != "dependency":
         raise ValueError("ARCH-005 relationship.type must be 'dependency'.")
 
-    # ---------------------------------------------------------
-    # Message configuration
-    # ---------------------------------------------------------
 
     message_template = config.get(
         "message",
@@ -113,10 +102,8 @@ def check_arch_005(
 
     violations: list[GovernanceViolation] = []
 
-    # ---------------------------------------------------------
-    # Evaluate relationships
-    # ---------------------------------------------------------
 
+    # Find direct API-to-database edges that match the configured relationship criteria.
     for relationship in architecture.relationships:
         source = architecture.get_component(relationship.source_id)
 

@@ -32,8 +32,6 @@ workspace "ARCH-008 violation" "Architecture scenario exceeding maximum dependen
           tags "database" "persistence layer"
       }
 
-      # Intentional ARCH-008 violation:
-      # Dependency depth is five.
       frontend -> api "Calls" "HTTPS"
       api -> backend "Uses"
       backend -> queue "Uses"

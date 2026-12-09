@@ -11,6 +11,7 @@ DEFAULT_MESSAGE = (
 )
 
 
+# Inspect the architecture and return findings for databases shared by too many dependents.
 def check_arch_009(
     architecture: Architecture,
     config: dict[str, Any] | None = None,
@@ -28,9 +29,6 @@ def check_arch_009(
 
     config = config or {}
 
-    # ---------------------------------------------------------
-    # Rule metadata
-    # ---------------------------------------------------------
 
     rule_id = config.get(
         "id",
@@ -55,9 +53,6 @@ def check_arch_009(
     if rule_type != "shared_database_dependency":
         raise ValueError("ARCH-009 type must be 'shared_database_dependency'.")
 
-    # ---------------------------------------------------------
-    # Source / target configuration
-    # ---------------------------------------------------------
 
     source_config = config.get(
         "source",
@@ -85,9 +80,6 @@ def check_arch_009(
     if not isinstance(target_tag, str):
         raise ValueError("ARCH-009 target.tag must be a string.")
 
-    # ---------------------------------------------------------
-    # Threshold configuration
-    # ---------------------------------------------------------
 
     threshold_config = config.get(
         "threshold",
@@ -109,9 +101,6 @@ def check_arch_009(
             "ARCH-009 threshold.max_service_dependents must not be negative."
         )
 
-    # ---------------------------------------------------------
-    # Relationship configuration
-    # ---------------------------------------------------------
 
     relationship_config = config.get(
         "relationship",
@@ -126,9 +115,6 @@ def check_arch_009(
     if relationship_type != "dependency":
         raise ValueError("ARCH-009 relationship.type must be 'dependency'.")
 
-    # ---------------------------------------------------------
-    # Message configuration
-    # ---------------------------------------------------------
 
     message_template = config.get(
         "message",
@@ -138,16 +124,15 @@ def check_arch_009(
     if not isinstance(message_template, str):
         raise ValueError("ARCH-009 message must be a string.")
 
-    # ---------------------------------------------------------
-    # Collect database dependents
-    # ---------------------------------------------------------
 
     database_dependents: dict[str, list[str]] = {}
 
+    # Identify database targets covered by the rule.
     for component in architecture.components:
         if component.has_tag(target_tag):
             database_dependents[component.id] = []
 
+    # Collect eligible dependents by database target.
     for relationship in architecture.relationships:
         source = architecture.get_component(relationship.source_id)
 
@@ -169,15 +154,12 @@ def check_arch_009(
 
     violations: list[GovernanceViolation] = []
 
-    # ---------------------------------------------------------
-    # Evaluate databases
-    # ---------------------------------------------------------
 
+    # Find databases whose distinct dependents exceed the sharing threshold.
     for (
         database_id,
         dependent_ids,
     ) in database_dependents.items():
-        # Count distinct service components only.
         distinct_dependents = list(dict.fromkeys(dependent_ids))
 
         actual_count = len(distinct_dependents)
@@ -197,6 +179,7 @@ def check_arch_009(
 
         dependent_names: list[str] = []
 
+        # Resolve dependent IDs to names for the violation message.
         for component_id in distinct_dependents:
             component = architecture.get_component(component_id)
 
